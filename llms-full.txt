@@ -6,7 +6,7 @@
 
 # Stimulsoft Cloud
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/index.md
 
 This documentation part contains instructions to access the functions of Stimulsoft Cloud. **Stimulsoft Cloud** is is a cloud-based service for creating, storing, and then deploying reports in your applications. Stimulsoft Cloud works in a web browser and does not require installation on your computer:
 
@@ -24,7 +24,7 @@ This documentation part contains instructions to access the functions of Stimuls
 
 # .NET API
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/index.md
 
 The **Stimulsoft Cloud** platform provides a full-featured backend solution for your .NET application. API provides quick and easy access to the main functions of the system and automates user actions of **Stimulsoft Cloud** in your application. You can use the asynchronous or synchronous methods of some root classes that implement work with basic objects of **Stimulsoft Cloud**.
 
@@ -32,7 +32,7 @@ The **Stimulsoft Cloud** platform provides a full-featured backend solution for 
 
 # Users
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/index.md
 
 To access information about users of the **Stimulsoft Cloud**, there is a specialized user class called **StiUserConnection** that automatically handles much of the functionality required for user account management. With this class, you will be able to add user account functionality in your app. In order to use the class **StiUserConnection** you should create an instance of **StiCloudConnection** and call one of its methods (**StiCloudConnection****.Accounts.****Users**). Access to information about the user provides the **StiUser** class. The user name or the key can obtain an instance of this class. Use for this methods **GetByName()** (**GetByNameAsync()**) and **GetByKey()** (**GetByKeyAsync()**) respectively. There is also fastest way to get an instance of the current user by calling the **Current** property in the **StiCloudConnection.Accounts.Users** class.
 
@@ -40,7 +40,7 @@ To access information about users of the **Stimulsoft Cloud**, there is a specia
 
 # Signing Up
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Signing_Up.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Signing_Up.md
 
 To create a new user, you must use the method **SignUp()** or asynchronous version **SignUpAsync()**:
 
@@ -97,7 +97,7 @@ You must to use an email address as the username.
 
 # Logging In
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Logging_In.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Logging_In.md
 
 Log in registered user the class method **Login()** (**LoginAsync()**):
 
@@ -130,7 +130,7 @@ public async void LogInAsync()
 
 # Getting User Info
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Getting_User_Info.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Getting_User_Info.md
 
 In order to obtain information about the user, use the methods **GetByName()** or **GetByKey()** that return a **StiUser** object. This object contains full information about the user (key of user role, workspace and root folder, OAuth identifier and type of authorization method, first name, last name, user name (email), avatar image, some flags (enabled, activated) and time when this user was created, last modified and last logged). Before calling the method **GetByName()** or **GetByKey()** you must log in as a user whose rights are allowed to have access to the necessary information.
 
@@ -186,7 +186,7 @@ public async void GetUserInfoAsync()
 
 # Getting List of Users
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Getting_List_of_Users.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Getting_List_of_Users.md
 
 To find or process information about users of the system, there is a method that allows you to get a list of all objects **StiUser**, to which the current user can access. Use the method **FetchAll()** (**FetchAllAsync()**).
 
@@ -228,7 +228,7 @@ public async void ProcessUsersInfoAsync()
 
 # Changing User Info
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Changing_User_Info.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Changing_User_Info.md
 
 Passwords are stored in the system in the form of hashes and the **StiUser** object does not return hem. The method **ChangePassword()** (**ChangePasswordAsync()**)is used to change the password. Using parameters you must specify the current password and a new one:
 
@@ -270,7 +270,7 @@ public async void ChangeUserLastNameAsync()
 
 # Changing User Password
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Changing_User_Password.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Changing_User_Password.md
 
 Passwords are stored in the system in the form of hashes and object **StiUser** not return hem. To change the password used method **ChangePassword()** (**ChangePasswordAsync()**). The parameters you must specify the current password and new:
 
@@ -310,7 +310,7 @@ public async void ChangeUserPasswordAsync()
 
 # Creating New User
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Creating_New_User.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Creating_New_User.md
 
 Creating new users goes through the creation of a new object **StiUser** and it is storing through the methods **Save()** or **SaveAsync()**:
 
@@ -373,7 +373,7 @@ public void NewUserFromRole()
 
 # Deleting User
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Deleting_User.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Deleting_User.md
 
 Remove element by calling **Delete()** (**DeleteAsync()**) the object class **StiUser** or by calling one of the methods **DeleteByKey()**, **DeleteByKeyAsync()**, **DeleteByName()**, **DeleteByNameAsync()** from collection **StiCloudConnection****.Accounts.****Users**:
 
@@ -419,7 +419,7 @@ public async void DeleteItemAsync()
 
 # Logging Out
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Logging_Out.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Logging_Out.md
 
 After all actions the user must log out. To do this, you can use the class methods **Logout()** or **LogoutAsync()**.
 
@@ -461,7 +461,7 @@ public async void LogoutAsync()
 
 # Items
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/index.md
 
 The basis of the **Stimulsoft Cloud** functionality is operations on items. The item is an object that can be visually observed in the object tree on the left side of the interface of the client application. All items are inherited from the root abstract class **StiItem** and, there is one of the following classes depending on the functionality provided:
 
@@ -473,7 +473,7 @@ The basis of the **Stimulsoft Cloud** functionality is operations on items. The 
 
 # Creating and Saving Items
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Creating_and_Saving_Items.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Creating_and_Saving_Items.md
 
 Position in the hierarchical tree structure of elements defined by the connection element and folders. Therefore, to create the item, you must first create an object of type **StiFolderItem**, specifying its position in the tree, and then use one of the methods to create an item of a particular type. The root element of the tree is represented by an instance of the class **StiFolderItem: StiCloudConnection.Items.Root**. After defining properties of the new item is necessary to perform his method **StiItem.Save()** or **StiItem.SaveAsync()**. The following example shows how to create a folder in the root of the tree of elements and add the calendar (describes Monday) to this folder:
 
@@ -521,7 +521,7 @@ public async void CreateNewCalendarItemAsync()
 
 # Sharing Items
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Sharing_Items.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Sharing_Items.md
 
 To work with elements uses a unique identifier - keys. They are assigned automatically when you create elements.
 
@@ -550,7 +550,7 @@ The key can be used to specify a particular item in the API and to access an ite
 
 # Getting Item
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Getting_Item.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Getting_Item.md
 
 To get an existing item is necessary to know the key that is passed to the method as a parameter. Use methods **StiItem.GetByKey()** and **StiItem.GetByKeyAsync()**:
 
@@ -604,7 +604,7 @@ public async void GetCalendarItemAsync()
 
 # Getting List of Items
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Getting_List_of_Items.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Getting_List_of_Items.md
 
 To find or process items, there is a method that allows you to get a list of all objects **StiItem**, to which the current user can access. Use the method **FetchAll()** (**FetchAllAsync()**).
 
@@ -646,7 +646,7 @@ public async void ProcessItemsAsync()
 
 # Deleting Item
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Deleting_Item.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Deleting_Item.md
 
 Remove element by calling **Delete()** (**DeleteAsync()**):
 
@@ -694,7 +694,7 @@ public async void DeleteItemAsync()
 
 # Resource Item
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Resource_Item.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Resource_Item.md
 
 Some element types (**StiFileItem**, **StiReportSnapshotItem**, **StiReportTemplateItem**) include resources. Using the methods **UploadFromFile()**, **UploadFromFileAsync()**, **UploadFromArray()**, **UploadFromArrayAsync()**, **DownloadToFile()**, **DownloadToFileAsync()**, **DownloadToArray()**, **DownloadToArrayAsync()**. You can manipulate the data contained in these resources. For example, creating a file on the cloud with the loading data into it looks like this:
 
@@ -781,7 +781,7 @@ public async void DownloadFileAsync()
 
 # Running Report
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Running_Report.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Running_Report.md
 
 The result of creating Report Template in the tree is a new element type **StiReportTemplateItem**. This object describes the report without data. Designing items of the report is made through the Navigator interface, but managing the construction is possible by means of appropriate methods **StiReportTemplateItem.Run()** and **StiReportTemplateItem.RunAsync()**. The parameter specifies the item **StiReportTemplateItem** or **StiFileItem** where you saved the rendered report. The object must be created before saving. The item **StiFileItem** can be one of the possible types of enumeration **StiFileType** (ReportSnapshot, PDF, XPS, PowerPoint, HTML, Text, RichText, Word, OpenDocumentWriter, Excel, OpenDocumentCalc, Data, Image, XML, XSD, CSV, DBF). One of these values are specified in the method **StiCloudConnection.Items.Root.NewFile()** as a parameter. The following example creates a report template, loads data into it and runs the report, after which the result is stored in the report snapshot:
 
@@ -831,7 +831,7 @@ public async void RunReportToPdfFileAsync()
 
 # REST API
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/index.md
 
 REST API allows you quick and easy access to the main functions of **Stimulsoft Cloud** and automates user actions of the system in your application. Access points to the REST-services should be on your domain and be accessible via HTTP/HTTPS. For example, we will use the online version of Stimulsoft Cloud with the URL [https://cloud.stimulsoft.com](https://reports.stimulsoft.com). A relative path begins with the prefix /1/ which means the first version of REST API.
 
@@ -870,7 +870,7 @@ REST API allows you quick and easy access to the main functions of **Stimulsoft 
 
 # Object Model
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Object_Model.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Object_Model.md
 
 The input data for each command are custom HTTP-headers prefixed with "x-sti-" and described in the table below:
 
@@ -946,7 +946,7 @@ Obviously, if the command does not return HTTP error and successfully passed the
 
 # Sign Up
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/SignUp.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/SignUp.md
 
 **Description**:
 
@@ -1001,7 +1001,7 @@ The JSON object containing the field ResultUserKey with the key of the new user.
 
 # Login
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Login.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Login.md
 
 **Description**:
 
@@ -1072,7 +1072,7 @@ The JSON object containing the field ResultSessionKey, which will be further use
 
 # Logout
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Logout.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Logout.md
 
 **Description**:
 
@@ -1113,7 +1113,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # Users
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/index.md
 
 For obtaining the list of users, data modification, as well as to create new users in the cloud and delete users, use the command Users with different methods.
 
@@ -1136,7 +1136,7 @@ Managing user passwords requires a special approach to security, so to change an
 
 # GET List
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Get_List.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Get_List.md
 
 **Description**:
 
@@ -1198,7 +1198,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 # GET Info
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Get_Info.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Get_Info.md
 
 **Description**:
 
@@ -1247,7 +1247,7 @@ The JSON object containing the field ResultUsers, in which there is data on the 
 
 # POST Create
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Post_Create.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Post_Create.md
 
 **Description**:
 
@@ -1301,7 +1301,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # PUT Edit
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Put_Edit.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Put_Edit.md
 
 **Description**:
 
@@ -1353,7 +1353,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # DELETE
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Delete.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Delete.md
 
 **Description**:
 
@@ -1394,7 +1394,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # Change password
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Change_password.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Change_password.md
 
 **Description**:
 
@@ -1446,7 +1446,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # Reset password
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Reset_password.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Users/Reset_password.md
 
 **Description**:
 
@@ -1488,7 +1488,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # Items
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/index.md
 
 Items object describes the data items supported by the system. This is an abstract class that combines different types of elements. At creation of an element its type is specified in the Ident field and never changes:
 
@@ -1511,7 +1511,7 @@ To get the list of elements, modify the data, and to create new elements in the 
 
 # GET List
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Get_List.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Get_List.md
 
 **Description**:
 
@@ -1577,7 +1577,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 # GET Info
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/GET_Info.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/GET_Info.md
 
 **Description**:
 
@@ -1635,7 +1635,7 @@ The JSON-object containing the field ResultItem, which is the required element o
 
 # POST Create
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/POST_Create.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/POST_Create.md
 
 **Description**:
 
@@ -1689,7 +1689,7 @@ The JSON-object containing the field ResultSuccess which indicates that the comm
 
 # PUT Edit
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/PUT_Edit.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/PUT_Edit.md
 
 **Description**:
 
@@ -1742,7 +1742,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # DELETE
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/DELETE.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/DELETE.md
 
 **Description**:
 
@@ -1784,7 +1784,7 @@ The success of the command execution is checked by the content of the field Resu
 
 # Share
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/index.md
 
 Some elements of the navigator list, can have access from the outside, declared in one of the three levels ShareLevel (Private and Public). You can also set an expiration date of public access. Manually these parameters can be set on the following form:
 
@@ -1800,7 +1800,7 @@ Software functionality is described using the command Items Share.
 
 # GET Info
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/GET_Info.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/GET_Info.md
 
 **Description**:
 
@@ -1844,7 +1844,7 @@ JSON-object containing the field with the description of the parameters of publi
 
 # PUT Edit
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/PUT_Edit.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/PUT_Edit.md
 
 **Description**:
 
@@ -1895,7 +1895,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # DELETE Reset
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/DELETE_Reset.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/DELETE_Reset.md
 
 **Description**:
 
@@ -1936,7 +1936,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # Report Template
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/index.md
 
 ReportTemplate object describes report templates - special data elements what contains the structure of the report. To build this report you need to execute command Run. As a result was obtained an element of type StiReportSnapshot – rendered report with data. Since report templates are one type of item, then getting a list of report templates and detailed information about the report templates, as well as creating and deleting of report templates may to produce the same as any other items (use the Items command). However, the report templates have several unique action, so to work with report templates use the following command.
 
@@ -1952,7 +1952,7 @@ ReportTemplate object describes report templates - special data elements what co
 
 # GET List
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/GET_List.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/GET_List.md
 
 **Description**:
 
@@ -2005,7 +2005,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 # GET Info
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/GET_Info.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/GET_Info.md
 
 **Description**:
 
@@ -2062,7 +2062,7 @@ The JSON object containing the field ResultItem, which is the required report te
 
 # POST Create
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/POST_Create.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/POST_Create.md
 
 **Description**:
 
@@ -2115,7 +2115,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # DELETE
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/DELETE.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/DELETE.md
 
 **Description**:
 
@@ -2157,7 +2157,7 @@ The success of the command execution is checked by the content of the field Resu
 
 # POST Duplicate
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/POST_Duplicate.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Report_Template/POST_Duplicate.md
 
 **Description**:
 
@@ -2232,7 +2232,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 # Export
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/index.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/index.md
 
 ExportSet-object contain information about settings for data exporting to more files formats. Each of these formats supports unique features, so different types of files there are different sets of settings.
 
@@ -2267,7 +2267,7 @@ PageRange describes the pages of the report, which need to be processed. There a
 
 # PDF
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/PDF.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/PDF.md
 
 There are two stages in the export of a report template:
 
@@ -2415,7 +2415,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # XPS
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/XPS.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/XPS.md
 
 There are two stages in the export of a report template:
 
@@ -2562,7 +2562,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Power Point
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Power_Point.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Power_Point.md
 
 There are two stages in the export of a report template:
 
@@ -2709,7 +2709,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # HTML
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/HTML.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/HTML.md
 
 There are two stages in the export of a report template:
 
@@ -2857,7 +2857,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Text
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Text.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Text.md
 
 There are two stages in the export of a report template:
 
@@ -3005,7 +3005,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Rich Text
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/RichText.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/RichText.md
 
 There are two stages in the export of a report template:
 
@@ -3153,7 +3153,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Word
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Word.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Word.md
 
 There are two stages in the export of a report template:
 
@@ -3301,7 +3301,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Open Document Writer
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/OpenDocumentWriter.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/OpenDocumentWriter.md
 
 There are two stages in the export of a report template:
 
@@ -3449,7 +3449,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Excel
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Excel.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Excel.md
 
 There are two stages in the export of a report template:
 
@@ -3594,7 +3594,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Open Document Calc
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/OpenDocumentCalc.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/OpenDocumentCalc.md
 
 There are two stages in the export of a report template:
 
@@ -3741,7 +3741,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Data
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Data.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Data.md
 
 There are two stages in the export of a report template:
 
@@ -3888,7 +3888,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Image
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Image.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Image.md
 
 There are two stages in the export of a report template:
 
@@ -4034,7 +4034,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 # Download
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Download.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Download.md
 
 **Description**:
 
@@ -4105,7 +4105,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 # Track Task Status
 
-Source: https://stimulsoft.github.io/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Track_Task_Status.md
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Track_Task_Status.md
 
 **Description**:
 

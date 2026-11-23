@@ -1,0 +1,59 @@
+{%- comment -%}
+  Sets seo_title, seo_description, seo_canonical and seo_markdown for the layout.
+  Pages carry no front matter (it would break the raw .md copies), so the title and
+  the description are taken from the rendered content. Needs "crumbs" from breadcrumbs.html.
+{%- endcomment -%}
+
+{%- assign seo_is_root = false -%}
+{%- if page.url == "/" or page.url == "/index.html" -%}{%- assign seo_is_root = true -%}{%- endif -%}
+
+{%- assign seo_heading = "" -%}
+{%- assign seo_h1_parts = content | split: "<h1" -%}
+{%- if seo_h1_parts.size > 1 -%}
+  {%- assign seo_heading = seo_h1_parts[1] | split: "</h1>" | first | prepend: "<h1" | strip_html | strip -%}
+{%- endif -%}
+
+{%- assign seo_parent = "" -%}
+{%- assign seo_crumb_parts = crumbs | split: "::" -%}
+{%- if seo_heading == "" and seo_crumb_parts.size > 0 -%}
+  {%- assign seo_heading = seo_crumb_parts.last | split: "||" | first | strip -%}
+{%- endif -%}
+{%- if seo_crumb_parts.size > 1 -%}
+  {%- assign seo_parent_index = seo_crumb_parts.size | minus: 2 -%}
+  {%- assign seo_parent = seo_crumb_parts[seo_parent_index] | split: "||" | first | strip -%}
+{%- endif -%}
+
+{%- if seo_is_root or seo_heading == "" -%}
+  {%- assign seo_title = site.title -%}
+{%- elsif seo_parent != "" and seo_parent != seo_heading -%}
+  {%- assign seo_title = seo_heading | append: " - " | append: seo_parent | append: " - " | append: site.title -%}
+{%- else -%}
+  {%- assign seo_title = seo_heading | append: " - " | append: site.title -%}
+{%- endif -%}
+
+{%- assign seo_description = "" -%}
+{%- unless seo_is_root -%}
+  {%- assign seo_paragraphs = content | split: "<p>" -%}
+  {%- for seo_paragraph in seo_paragraphs offset: 1 limit: 8 -%}
+    {%- assign seo_text = seo_paragraph | split: "</p>" | first | strip_html | normalize_whitespace | strip -%}
+    {%- if seo_text.size > 50 -%}
+      {%- assign seo_description = seo_text | truncate: 160 -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+{%- if seo_description == "" -%}
+  {%- if seo_is_root or seo_heading == "" -%}
+    {%- assign seo_description = site.description | truncate: 160 -%}
+  {%- else -%}
+    {%- assign seo_description = seo_heading | append: ". " | append: site.description | truncate: 160 -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- comment -%} The root page only redirects to the first topic, so that topic is its canonical. {%- endcomment -%}
+{%- assign seo_path = page.url | remove: ".html" -%}
+{%- if seo_is_root and site.data.sidebar.first -%}
+  {%- assign seo_path = site.data.sidebar.first.url -%}
+{%- endif -%}
+{%- assign seo_canonical = seo_path | prepend: site.baseurl | prepend: site.url -%}
+{%- assign seo_markdown = page.path | prepend: "/" | prepend: site.baseurl | prepend: site.url -%}

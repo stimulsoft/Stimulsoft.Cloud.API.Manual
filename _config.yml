@@ -1,9 +1,12 @@
-title: Stimulsoft Reports Documentation
-description:
+title: "Stimulsoft Cloud API"
+description: "API reference for Stimulsoft Cloud (cloud.stimulsoft.com). Documents REST and .NET API for authentication, user management, item storage, report templates, snapshots, schedulers, and multi-format export."
 baseurl: "/Stimulsoft.Cloud.API.Manual"
-url: "https://stimulsoft.github.io"
+url: "https://docs.stimulsoft.com"
 sidebar_title: "Stimulsoft BI"
 exclude_from_menu: ["Out_Of_Date"]
+product_name: "Stimulsoft Cloud"
+product_url: "https://www.stimulsoft.com/en/products/cloud"
+designer_url: "https://designer.stimulsoft.com/"
 
 plugins:
   - jekyll-relative-links
