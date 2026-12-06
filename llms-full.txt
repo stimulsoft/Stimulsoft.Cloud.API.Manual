@@ -2236,7 +2236,7 @@ Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud
 
 ExportSet-object contain information about settings for data exporting to more files formats. Each of these formats supports unique features, so different types of files there are different sets of settings.
 
-Full description of the options can be found in the documentation here [https://www.stimulsoft.com/en/documentation/online/programming-manual/index.html?engine_exports.htm](https://www.stimulsoft.com/en/documentation/online/programming-manual/index.html?engine_exports.htm)
+Full description of the options can be found in the documentation here [https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/](https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/)
 
 Any ExportSet-object contain fields 'Ident' and 'PageRange'.
 
@@ -4038,7 +4038,7 @@ Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud
 
 **Description**:
 
-You can download any element. For this, you need to know its unique key. You can [get the Item key using the Access Key command](https://www.stimulsoft.com/en/documentation/online/server-manual/index.html?toolbar.htm) in your [Stimulsoft Cloud account](https://cloud.stimulsoft.com/).
+You can download any element. For this, you need to know its unique key. You can [get the Item key using the Access Key command](https://docs.stimulsoft.com/Stimulsoft.Server.Manual/Toolbar/) in your [Stimulsoft Cloud account](https://cloud.stimulsoft.com/).
 
 **Url Structure**:
 

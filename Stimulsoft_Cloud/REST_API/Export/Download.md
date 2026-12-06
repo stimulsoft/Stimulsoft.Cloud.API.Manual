@@ -2,7 +2,7 @@
 
 **Description**:
 
-You can download any element. For this, you need to know its unique key. You can [get the Item key using the Access Key command](https://www.stimulsoft.com/en/documentation/online/server-manual/index.html?toolbar.htm) in your [Stimulsoft Cloud account](https://cloud.stimulsoft.com/).
+You can download any element. For this, you need to know its unique key. You can [get the Item key using the Access Key command](https://docs.stimulsoft.com/Stimulsoft.Server.Manual/Toolbar/) in your [Stimulsoft Cloud account](https://cloud.stimulsoft.com/).
 
 
 ![](../../../images/topics/Stimulsoft_Cloud.REST_API.Export.Download_1.png)

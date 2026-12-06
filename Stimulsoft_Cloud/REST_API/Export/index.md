@@ -2,7 +2,7 @@
 
 ExportSet-object contain information about settings for data exporting to more files formats. Each of these formats supports unique features, so different types of files there are different sets of settings.
 
-Full description of the options can be found in the documentation here [https://www.stimulsoft.com/en/documentation/online/programming-manual/index.html?engine_exports.htm](https://www.stimulsoft.com/en/documentation/online/programming-manual/index.html?engine_exports.htm)
+Full description of the options can be found in the documentation here [https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/](https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/)
 
 Any ExportSet-object contain fields 'Ident' and 'PageRange'.
 
