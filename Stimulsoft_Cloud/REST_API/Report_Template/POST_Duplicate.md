@@ -1,4 +1,4 @@
-# POST Create
+# POST Duplicate
 
 **Description**:
 
@@ -7,7 +7,7 @@ Creating a new copy of the report template in a cloud of the logged-in user.
 
 **Url Structure**:
 
-https://cloud.stimulsoft.com/1/reporttemplates
+https://cloud.stimulsoft.com/1/reporttemplates/reporttemplatekey/duplicate
 
 
 **Method**:
@@ -22,7 +22,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 3fd143cd876048a188a6a3d69da0f535" -d "" http://cloud.stimulsoft.com/1/reporttemplates/7e4e950c0eb54241995efe1b48fedb6e/duplicate
+```bash
+curl -X POST -H "x-sti-SessionKey: 3fd143cd876048a188a6a3d69da0f535" -d "" https://cloud.stimulsoft.com/1/reporttemplates/7e4e950c0eb54241995efe1b48fedb6e/duplicate
+```
 
 
 **Returns**:
@@ -32,7 +34,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "CommandListRun",

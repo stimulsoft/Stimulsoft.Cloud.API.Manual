@@ -1,5 +1,10 @@
 # Excel
 
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
+
+
 There are two stages in the export of a report template:
 
 * [A file item is created for a future report](#createdestinationfileitem);
@@ -26,7 +31,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -39,7 +44,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Excel','Description':'This is a sample export to Excel', 'FileType': 'Pdf' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Excel','Description':'This is a sample export to Excel', 'FileType': 'Excel' }" https://cloud.stimulsoft.com/1/files
+```
 
 
 **Returns**:
@@ -49,7 +56,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -111,13 +118,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'ExportReport.xlsx',
     'ExportSet': {
-        'Ident': 'Excel2007',
-        'ImageQuality': '75'
+        'Ident': 'Excel',
+        'ExcelType': 'Excel2007',
+        'ImageQuality': '0.75'
         ...
     }
 }
@@ -126,7 +134,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: 7cc93e33645f4e05975e3a468229c00f" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.xlsx', 'ExportSet':{ 'Ident':'Excel2007', 'ImageQuality':'75' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: 7cc93e33645f4e05975e3a468229c00f" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.xlsx', 'ExportSet':{ 'Ident':'Excel', 'ExcelType':'Excel2007', 'ImageQuality':'0.75' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 
 **Returns**:
@@ -136,7 +146,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",

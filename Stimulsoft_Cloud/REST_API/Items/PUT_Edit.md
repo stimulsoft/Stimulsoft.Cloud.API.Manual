@@ -22,7 +22,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Name': 'SecondEmptyReport',
@@ -34,7 +34,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example:**
 
+```bash
 curl -X PUT -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -d "{'Name':'SecondEmptyReport','Description':'This is a edited report', 'FolderKey':''}" https://cloud.stimulsoft.com/1/items/ca3bfa74c8114b3a83fd08c04ab31f99
+```
 
 
 **Returns**:
@@ -44,7 +46,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemSave",

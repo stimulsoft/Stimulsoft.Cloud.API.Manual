@@ -1,38 +1,41 @@
 # Getting List of Items
 
-To find or process items, there is a method that allows you to get a list of all objects **StiItem**, to which the current user can access. Use the method **FetchAll()** (**FetchAllAsync()**).
+To get the items of a folder, use the **FetchChilds()** method (**FetchChildsAsync()**) of the folder, for example of the root folder **connection.Items.Root**. The **FetchAll()** method (**FetchAllAsync()**) of **connection.Items** returns all items that the current user can access:
 
 
 **.NET API**
 
-```
+```csharp
 ...
 public void ProcessItems()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
+
     var items = connection.Items.Root.FetchChilds();
 
-    //find folder with name "Folder1"
+    //find the folder with the name "Folder1"
     var folder1 = items.First(a => a.Name == "Folder1");
 }
 ...
 ```
+
 
 Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void ProcessItemsAsync()
+public async Task ProcessItemsAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
+
     var items = await connection.Items.Root.FetchChildsAsync();
 
-    //is exist any folder
+    //is there any folder
     var isFolder = items.Any(a => a.IsFolder);
 }
 ...

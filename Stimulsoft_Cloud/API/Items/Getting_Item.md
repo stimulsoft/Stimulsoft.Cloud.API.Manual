@@ -1,50 +1,45 @@
 # Getting Item
 
-To get an existing item is necessary to know the key that is passed to the method as a parameter. Use methods **StiItem.GetByKey()** and **StiItem.GetByKeyAsync()**:
+To get an existing item, you need its key. Pass it to the **GetByKey()** method (**GetByKeyAsync()**) of **connection.Items**; the method returns **null** if there is no such item:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public void GetCalendarItem()
+public void GetReportTemplateItem()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var item = connection.Items.GetByKey("CalendarItemKey");
-    if (item != null)
+    var item = connection.Items.GetByKey("ReportTemplateItemKey");
+    var reportTemplateItem = item as StiReportTemplateItem;
+    if (reportTemplateItem != null)
     {
-        var calendarItem = item as StiCalendarItem;
-        if (calendarItem != null)
-        {
-            var calendarItemDescription = calendarItem.Description;
-        }
+        var description = reportTemplateItem.Description;
     }
 }
 ...
 ```
+
 
 Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void GetCalendarItemAsync()
+public async Task GetReportTemplateItemAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var item = await connection.Items.GetByKeyAsync("CalendarItemKey");
-    if (item != null)
+    var item = await connection.Items.GetByKeyAsync("ReportTemplateItemKey");
+    var reportTemplateItem = item as StiReportTemplateItem;
+    if (reportTemplateItem != null)
     {
-        var calendarItem = item as StiCalendarItem;
-        if (calendarItem != null)
-        {
-            var calendarItemDescription = calendarItem.Description;
-        }
+        var description = reportTemplateItem.Description;
     }
 }
 ...

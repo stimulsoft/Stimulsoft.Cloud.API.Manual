@@ -1,45 +1,49 @@
 # Creating and Saving Items
 
-Position in the hierarchical tree structure of elements defined by the connection element and folders. Therefore, to create the item, you must first create an object of type **StiFolderItem**, specifying its position in the tree, and then use one of the methods to create an item of a particular type. The root element of the tree is represented by an instance of the class **StiFolderItem: StiCloudConnection.Items.Root**. After defining properties of the new item is necessary to perform his method **StiItem.Save()** or **StiItem.SaveAsync()**. The following example shows how to create a folder in the root of the tree of elements and add the calendar (describes Monday) to this folder:
+The position of an item in the tree is set by its folder. To create an item, take the folder (the root folder is **connection.Items.Root**), call the method that creates an item of the needed type, set the properties of the new item and save it with the **Save()** method (**SaveAsync()**). The following example creates a folder in the root folder and adds a report template to it:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public void CreateNewCalendarItem()
+public void CreateNewReportTemplateItem()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
-            
-    var folderItem = connection.Items.Root.NewFolder("folder");
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
+
+    var folderItem = connection.Items.Root.NewFolder("Reports");
     folderItem.Save();
 
-    var calendarItem = folderItem.NewCalendar("NewCalendar");
-    calendarItem.Dates.Add(new StiCalendarDate("Monday", StiDaysOfWeek.Monday));
-    calendarItem.Save();
+    var reportTemplateItem = folderItem.NewReportTemplate("Sales");
+    reportTemplateItem.Description = "Monthly sales";
+    reportTemplateItem.Save();
 }
 ...
 ```
+
 
 Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void CreateNewCalendarItemAsync()
+public async Task CreateNewReportTemplateItemAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var folderItem = connection.Items.Root.NewFolder("folder");
+    var folderItem = connection.Items.Root.NewFolder("Reports");
     await folderItem.SaveAsync();
 
-    var calendarItem = folderItem.NewCalendar("NewCalendar");
-    calendarItem.Dates.Add(new StiCalendarDate("Monday", StiDaysOfWeek.Monday));
-    await calendarItem.SaveAsync();
+    var reportTemplateItem = folderItem.NewReportTemplate("Sales");
+    reportTemplateItem.Description = "Monthly sales";
+    await reportTemplateItem.SaveAsync();
 }
 ...
 ```
+
+
+The new report template is empty; its report is uploaded after the item is saved, see Resource Item.

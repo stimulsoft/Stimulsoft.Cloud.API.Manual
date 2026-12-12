@@ -25,7 +25,9 @@ A custom header x-sti-NewPassword contains the new password. The secretcode para
 
 **CURL example**:
 
+```bash
 curl -X PUT -H "x-sti-NewPassword: 222222" -d "" https://cloud.stimulsoft.com/1/resetpassword/04c86e980d2042079ee675ae09e495e9
+```
 
 
 **Returns**:
@@ -35,7 +37,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "UserResetPasswordComplete",

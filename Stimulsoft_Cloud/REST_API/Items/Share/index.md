@@ -1,6 +1,6 @@
 # Share
 
-Some elements of the navigator list, can have access from the outside, declared in one of the three levels ShareLevel (Private and Public). You can also set an expiration date of public access. Manually these parameters can be set on the following form:
+Some elements of the navigator list, can have access from the outside, declared by the ShareLevel field: Private (not shared, only the users of its workspace see it), Team (shared with the users of its workspace), Registered (shared with all registered users) or Public (shared with everyone who has the link). The ShareExpires field sets the date when the access by the link ends. Manually these parameters can be set on the following form:
 
 
 ![](../../../../images/topics/Stimulsoft_Cloud.REST_API.Items.Share_1.png)
@@ -12,4 +12,4 @@ Software functionality is described using the command Items Share.
 | --- | --- |
 | **GET Info** | Getting information about access parameters of specified item in the cloud of the logged-in user |
 | **PUT Edit** | Changing information about access parameters of specified item in the cloud of the logged-in user. |
-| **DELETE Reset** | Resetting access parameters of specified item in the cloud of the logged-in user to default. These are ShareLevel, established in Private (no public access), ShareMode set in Download, as well as the absence of ShareExpires (period of validity of link of public access). |
+| **DELETE Reset** | Resetting access parameters of specified item in the cloud of the logged-in user to default. The ShareLevel field is set to Private (no access by the link), and the ShareExpires field (the date when the access by the link ends) is removed. |

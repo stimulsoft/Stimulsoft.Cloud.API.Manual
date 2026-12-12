@@ -2,7 +2,7 @@
 
 **Description**:
 
-Resetting access parameters of specified item in the cloud of the logged-in user to default. These are ShareLevel, established in Private (no public access), ShareMode set in Download, as well as the absence of ShareExpires (period of validity of link of public access).
+Resetting access parameters of specified item in the cloud of the logged-in user to default. The ShareLevel field is set to Private (no access by the link), and the ShareExpires field (the date when the access by the link ends) is removed.
 
 
 **Url Structure**:
@@ -22,7 +22,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X DELETE -H "x-sti-SessionKey: a690257860fe456aae4c852d41c12378" https://cloud.stimulsoft.com/1/items/d6f94af9dbb945499349f2a36a3741dd/share
+```
 
 
 **Returns**:
@@ -32,7 +34,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemSetShareInfo",

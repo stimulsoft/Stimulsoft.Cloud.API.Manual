@@ -22,17 +22,19 @@ Two custom header: x-sti-UserName and x-sti-Password, containing the username an
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-UserName: a@a.com" -H "x-sti-Password: 111111" https://cloud.stimulsoft.com/1/login
+```
 
 
 **Returns**:
 
-The JSON object containing the field ResultSessionKey, which will be further used for communication with the service. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field ResultSessionKey, which will be further used for communication with the service, and the keys of the workspace (ResultWorkspaceKey) and the user (ResultUserKey). The success of the command execution is checked by the content of the field ResultSuccess.
 
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserLogin",
@@ -62,9 +64,6 @@ The JSON object containing the field ResultSessionKey, which will be further use
             "Style": "Teal"
         },
         "Key": "50a4f98ec1804a6498829b05554c5608"
-    },
-    "ResultProductInfo": {
-        "ProductName": "Stimulsoft Cloud"
     },
     "ResultSuccess": true
 }

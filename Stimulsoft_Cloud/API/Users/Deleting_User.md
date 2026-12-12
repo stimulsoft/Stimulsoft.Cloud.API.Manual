@@ -1,16 +1,16 @@
 # Deleting User
 
-Remove element by calling **Delete()** (**DeleteAsync()**) the object class **StiUser** or by calling one of the methods **DeleteByKey()**, **DeleteByKeyAsync()**, **DeleteByName()**, **DeleteByNameAsync()** from collection **StiCloudConnection****.Accounts.****Users**:
+To delete a user, call the **Delete()** method (**DeleteAsync()**) of the **StiUser** object or one of the **DeleteByKey()**, **DeleteByName()** methods (**DeleteByKeyAsync()**, **DeleteByNameAsync()**) of **connection.Accounts.Users**:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public void DeleteItem()
+public void DeleteUser()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var user = connection.Accounts.Users.GetByKey("UserKey");
     if (user != null)
@@ -23,17 +23,18 @@ public void DeleteItem()
 ...
 ```
 
-Asynchronous example:
+
+Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void DeleteItemAsync()
+public async Task DeleteUserAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     await connection.Accounts.Users.DeleteByNameAsync("JohnSmith@example.com");
 
@@ -41,3 +42,6 @@ public async void DeleteItemAsync()
 }
 ...
 ```
+
+
+A deleted user is moved to the recycle bin and can be restored with the **RestoreByKey()** method (**RestoreByKeyAsync()**). To delete a user permanently, pass **false** as the second parameter of **DeleteByKey()** or **DeleteByName()**.

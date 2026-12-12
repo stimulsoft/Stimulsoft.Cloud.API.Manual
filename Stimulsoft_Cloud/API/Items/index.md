@@ -1,8 +1,18 @@
 # Items
 
-The basis of the **Stimulsoft Cloud** functionality is operations on items. The item is an object that can be visually observed in the object tree on the left side of the interface of the client application. All items are inherited from the root abstract class **StiItem** and, there is one of the following classes depending on the functionality provided:
+The basis of the **Stimulsoft Cloud** functionality is operations on items. An item is an object that you see in the tree of items of the client application. All items inherit the abstract **StiItem** class; the class of an item depends on what it does:
 
 
-* **StiFolderItem** - provides a hierarchical tree structure elements;
+* **StiFolderItem** - a folder, it builds the tree of items;
 
-* **StiReportTemplateItem** - report template for building;
+* **StiReportTemplateItem** - a report template; its **ContentType** property tells if it is a report, a dashboard or a form;
+
+* **StiReportSnapshotItem** - a rendered report;
+
+* **StiFileItem** - a file, for example a report exported to PDF; its type is a value of **StiFileType**.
+
+
+An item is created by a method of the folder that holds it, such as **NewFolder()**, **NewReportTemplate()** or **NewFile()**; the root folder is **connection.Items.Root**.
+
+
+The API is shared with Stimulsoft Server, so it also has the data source, calendar, contact list and scheduler items and the methods that create them. Stimulsoft Cloud does not support these items.

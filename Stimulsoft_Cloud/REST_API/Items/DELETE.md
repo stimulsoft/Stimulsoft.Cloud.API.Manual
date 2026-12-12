@@ -22,7 +22,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
+```bash
 curl -X DELETE -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -H "x-sti-AllowMoveToRecycleBin: false" https://cloud.stimulsoft.com/1/items/ca3bfa74c8114b3a83fd08c04ab31f99
+```
 
 
 **Returns**:
@@ -32,7 +34,7 @@ The success of the command execution is checked by the content of the field Resu
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemDelete",

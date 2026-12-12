@@ -1,55 +1,55 @@
 # Signing Up
 
-To create a new user, you must use the method **SignUp()** or asynchronous version **SignUpAsync()**:
+To register a new user in **Stimulsoft Cloud**, use the **SignUp()** method or its asynchronous version **SignUpAsync()**. Create the connection without a user name and a password: the constructor with them logs in at once, and the new user does not exist yet.
 
 
 **.NET API**
 
-```
+```csharp
 ...
 public void SignUp()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.SignUp();
-} 
+    var connection = new StiCloudConnection();
+    var result = connection.Accounts.Users.SignUp("UserName@example.com", "Password");
+}
 ...
 ```
 
-Or asynchronous method:
+
+Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void SignUpAsync()
+public async Task SignUpAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.SignUpAsync();
+    var connection = new StiCloudConnection();
+    var result = await connection.Accounts.Users.SignUpAsync("UserName@example.com", "Password");
 }
 ...
 ```
 
-This call will create a new user in your instance of Stimulsoft Cloud. Before it does this, it also checks to make sure that both the username and email are unique. The password (up to 6 characters) is stored on the server as a hash and never sent to the client in the form of a plaintext.
 
-In addition, we have two overridden methods for the signup action with additional info (first name and last name):
+Before it creates the user, the server checks that the user name is unique. The user name must be an email address, and the password must contain at least 6 characters. The password is stored on the server as a hash and is never sent to the client as plain text.
+
+
+Another version of the method also takes the first name and the last name of the user:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public void Signup()
-{
-    var connection = new StiCloudConnection("UserName@example.com", "Password", "FirstName", "LastName");connection.Accounts.Users.SignUp();
-}
-
-public async void SignupAsync()
-{
-    var conncetion = new StiCloudConnection("UserName@example.com", "Password", "FirstName", "LastName");
-    await connection.Accounts.Users.SignUpAsync();
-}
+var result = connection.Accounts.Users.SignUp("UserName@example.com", "Password", "FirstName", "LastName");
 ...
 ```
 
-You must to use an email address as the username.
+
+The method returns a **StiSignUpResult** object:
+
+
+* **ActivationByEmail** - **true** if the new user must confirm the email address before the first login;
+
+* **LoginPossible** - **true** if a user with this user name and password already exists: no user is created, and you can log in with the **Login()** method.

@@ -1,5 +1,10 @@
 # Export
 
+> **Information**
+>
+> In Stimulsoft Cloud, a report runs only with a key of the REST API: send the requests of this section with the Authorization: Bearer header of a key with the files:write and reporttemplates:write scopes instead of the x-sti-SessionKey header, see [API Keys](../API_Keys/index.md). With the session key of the login, the run of a report (PUT https://cloud.stimulsoft.com/1/reporttemplates/&lt;reporttemplatekey&gt;/run) gets ResultSuccess false and the AccessDenied notice in ResultNotice.
+
+
 ExportSet-object contain information about settings for data exporting to more files formats. Each of these formats supports unique features, so different types of files there are different sets of settings.
 
 Full description of the options can be found in the documentation here [https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/](https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/)

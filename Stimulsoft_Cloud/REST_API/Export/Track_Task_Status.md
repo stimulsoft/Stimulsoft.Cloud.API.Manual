@@ -7,7 +7,7 @@ Getting the status of a task that is running in the background.
 
 **Url Structure**:
 
-http://cloud.stimulsoft.com/1/task/{taskKey}
+https://cloud.stimulsoft.com/1/task/{taskKey}
 
 
 **Method**:
@@ -22,7 +22,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
-curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" http://reports.stimulsoft.com/1/task/{taskKey}
+```bash
+curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" https://cloud.stimulsoft.com/1/task/{taskKey}
+```
 
 
 **Returns**:
@@ -32,7 +34,7 @@ The JSON object containing the collection ResultStatus, which contains a list of
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "TaskStatus",

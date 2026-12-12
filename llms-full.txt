@@ -8,7 +8,7 @@
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/index.md
 
-This documentation part contains instructions to access the functions of Stimulsoft Cloud. **Stimulsoft Cloud** is is a cloud-based service for creating, storing, and then deploying reports in your applications. Stimulsoft Cloud works in a web browser and does not require installation on your computer:
+This documentation part contains instructions to access the functions of Stimulsoft Cloud. **Stimulsoft Cloud** is a cloud-based service for creating, storing, and then deploying reports in your applications. Stimulsoft Cloud works in a web browser and does not require installation on your computer:
 
 * [.NET API](API/index.md) provides quick and easy access to the main functions of the system and automates user actions of Stimulsoft Cloud in your application.
 
@@ -16,9 +16,9 @@ This documentation part contains instructions to access the functions of Stimuls
 
 > **Information**
 >
-> **Stimulsoft Cloud** uses the Stimulsoft API library. You can download the package on the [project page](https://www.nuget.org/packages/Stimulsoft.Reports.Server.Connect.API) or install it directly from the NuGet package console:
+> **Stimulsoft Cloud** .NET API is the **Stimulsoft.Connect.API** package. You can download it on the [project page](https://www.nuget.org/packages/Stimulsoft.Connect.API) or install it from the NuGet package console:
 >
-> PM> Install-PackageStimulsoft_Reports.Server_Connect_API
+> PM> Install-Package Stimulsoft.Connect.API
 
 ---
 
@@ -26,7 +26,41 @@ This documentation part contains instructions to access the functions of Stimuls
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/index.md
 
-The **Stimulsoft Cloud** platform provides a full-featured backend solution for your .NET application. API provides quick and easy access to the main functions of the system and automates user actions of **Stimulsoft Cloud** in your application. You can use the asynchronous or synchronous methods of some root classes that implement work with basic objects of **Stimulsoft Cloud**.
+The **Stimulsoft Cloud** platform provides a full-featured backend solution for your .NET application. The API gives quick access to the main functions of the system and automates the actions of Stimulsoft Cloud users in your application. Every method has a synchronous version and an asynchronous one with the **Async** suffix.
+
+The API is the **Stimulsoft.Connect.API** NuGet package. Its classes are in the **Stimulsoft.Server.Connect** namespace (the connection and the methods for users and items) and the **Stimulsoft.Server.Objects** namespace (users, roles, items); the **StiFileType** enumeration is in **Stimulsoft.Base**. The examples of this section use these namespaces:
+
+**.NET API**
+
+```csharp
+using Stimulsoft.Base;
+using Stimulsoft.Server.Connect;
+using Stimulsoft.Server.Objects;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+```
+
+The work starts with a connection to Stimulsoft Cloud and a login:
+
+**.NET API**
+
+```csharp
+var connection = new StiCloudConnection();
+connection.Accounts.Users.Login("UserName@example.com", "Password");
+```
+
+The API is shared with Stimulsoft Server, and Stimulsoft Cloud does not support all of it:
+
+* running a report template (**Run()**) and exporting a report snapshot (**Export()**) are not available: the server refuses them with the **AccessDenied** notice. Run and export reports in the report viewer of Stimulsoft Cloud or with the REST API and a key of the REST API, see [API Keys](../REST_API/API_Keys/index.md);
+
+* the tree of items holds folders, report templates, report snapshots and files; the data source, calendar, contact list and scheduler items are not supported;
+
+* the number of items, the size of uploaded files and the number of users are limited by your Stimulsoft Cloud plan.
+
+When the server refuses a command, the method throws **StiServerException**; its **Notice** property tells the reason.
 
 ---
 
@@ -42,56 +76,51 @@ To access information about users of the **Stimulsoft Cloud**, there is a specia
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Signing_Up.md
 
-To create a new user, you must use the method **SignUp()** or asynchronous version **SignUpAsync()**:
+To register a new user in **Stimulsoft Cloud**, use the **SignUp()** method or its asynchronous version **SignUpAsync()**. Create the connection without a user name and a password: the constructor with them logs in at once, and the new user does not exist yet.
 
 **.NET API**
 
-```
+```csharp
 ...
 public void SignUp()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.SignUp();
+    var connection = new StiCloudConnection();
+    var result = connection.Accounts.Users.SignUp("UserName@example.com", "Password");
 }
 ...
 ```
 
-Or asynchronous method:
+Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void SignUpAsync()
+public async Task SignUpAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.SignUpAsync();
+    var connection = new StiCloudConnection();
+    var result = await connection.Accounts.Users.SignUpAsync("UserName@example.com", "Password");
 }
 ...
 ```
 
-This call will create a new user in your instance of Stimulsoft Cloud. Before it does this, it also checks to make sure that both the username and email are unique. The password (up to 6 characters) is stored on the server as a hash and never sent to the client in the form of a plaintext.
+Before it creates the user, the server checks that the user name is unique. The user name must be an email address, and the password must contain at least 6 characters. The password is stored on the server as a hash and is never sent to the client as plain text.
 
-In addition, we have two overridden methods for the signup action with additional info (first name and last name):
+Another version of the method also takes the first name and the last name of the user:
 
 **.NET API**
 
-```
+```csharp
 ...
-public void Signup()
-{
-    var connection = new StiCloudConnection("UserName@example.com", "Password", "FirstName", "LastName");connection.Accounts.Users.SignUp();
-}
-
-public async void SignupAsync()
-{
-    var conncetion = new StiCloudConnection("UserName@example.com", "Password", "FirstName", "LastName");
-    await connection.Accounts.Users.SignUpAsync();
-}
+var result = connection.Accounts.Users.SignUp("UserName@example.com", "Password", "FirstName", "LastName");
 ...
 ```
 
-You must to use an email address as the username.
+The method returns a **StiSignUpResult** object:
+
+* **ActivationByEmail** - **true** if the new user must confirm the email address before the first login;
+
+* **LoginPossible** - **true** if a user with this user name and password already exists: no user is created, and you can log in with the **Login()** method.
 
 ---
 
@@ -99,32 +128,45 @@ You must to use an email address as the username.
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Logging_In.md
 
-Log in registered user the class method **Login()** (**LoginAsync()**):
+To log in, call the **Login()** method (**LoginAsync()**) with the user name and the password:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void LogIn()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 }
 ...
 ```
 
-Or asynchronous method:
+Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void LogInAsync()
+public async Task LogInAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 }
 ...
 ```
+
+The constructor of **StiCloudConnection** with a user name and a password logs in at once, so this line does the same as the examples above:
+
+**.NET API**
+
+```csharp
+...
+var connection = new StiCloudConnection("UserName@example.com", "Password");
+...
+```
+
+The **Login()** method returns a **StiLoginResult** object with the key of the session (**SessionKey**), the key of the user (**UserKey**) and the key of the workspace (**WorkspaceKey**).
 
 ---
 
@@ -132,16 +174,16 @@ public async void LogInAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Getting_User_Info.md
 
-In order to obtain information about the user, use the methods **GetByName()** or **GetByKey()** that return a **StiUser** object. This object contains full information about the user (key of user role, workspace and root folder, OAuth identifier and type of authorization method, first name, last name, user name (email), avatar image, some flags (enabled, activated) and time when this user was created, last modified and last logged). Before calling the method **GetByName()** or **GetByKey()** you must log in as a user whose rights are allowed to have access to the necessary information.
+To get information about a user, use the **GetByName()** or **GetByKey()** method (**GetByNameAsync()**, **GetByKeyAsync()**), which returns a **StiUser** object. This object contains full information about the user: the keys of the user role, workspace and root folder, the OAuth identifier and the type of authorization, the first name, the last name, the user name (email), the avatar image, the flags (enabled, activated) and the time when the user was created, last modified and last logged in. The **Current** property of **connection.Accounts.Users** returns the current user. Before calling these methods, log in as a user who has access to the information:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void GetUserInfo()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var userJohn = connection.Accounts.Users.GetByName("John@example.com");
     var johnLastName = userJohn.LastName;
@@ -157,16 +199,16 @@ public void GetUserInfo()
 ...
 ```
 
-Or asynchronous method:
+Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void GetUserInfoAsync()
+public async Task GetUserInfoAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     var userJohn = await connection.Accounts.Users.GetByNameAsync("John@example.com");
     var johnLastName = userJohn.LastName;
@@ -188,20 +230,21 @@ public async void GetUserInfoAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Getting_List_of_Users.md
 
-To find or process information about users of the system, there is a method that allows you to get a list of all objects **StiUser**, to which the current user can access. Use the method **FetchAll()** (**FetchAllAsync()**).
+To find or process the users of the system, get the list of all **StiUser** objects that the current user can access with the **FetchAll()** method (**FetchAllAsync()**):
 
 **.NET API**
 
-```
+```csharp
 ...
 public void ProcessUsersInfo()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
+
     var users = connection.Accounts.Users.FetchAll();
 
-    //find user with last name "Smith"
-    var mrSmith = users.First(a => a.FirstName == "Smith");
+    //find the user with the last name "Smith"
+    var mrSmith = users.First(a => a.LastName == "Smith");
 }
 ...
 ```
@@ -210,16 +253,17 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void ProcessUsersInfoAsync()
+public async Task ProcessUsersInfoAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
+
     var users = await connection.Accounts.Users.FetchAllAsync();
 
-    //is exist user with name "John"
-    var isJohnExists = users.Any(a => a.LastName == "John");
+    //is there a user with the first name "John"
+    var isJohnExists = users.Any(a => a.FirstName == "John");
 }
 ...
 ```
@@ -230,16 +274,16 @@ public async void ProcessUsersInfoAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Changing_User_Info.md
 
-Passwords are stored in the system in the form of hashes and the **StiUser** object does not return hem. The method **ChangePassword()** (**ChangePasswordAsync()**)is used to change the password. Using parameters you must specify the current password and a new one:
+To change the information about a user, get the **StiUser** object, change its properties and save it with the **Save()** method (**SaveAsync()**). A password is changed with the **ChangePassword()** method:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void ChangeUserLastName()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var userJohn = connection.Accounts.Users.GetByName("John@example.com");
     userJohn.LastName = "Smith";
@@ -252,16 +296,16 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void ChangeUserLastNameAsync()
+public async Task ChangeUserLastNameAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var userJohn = await connection.Accounts.Users.GetByName("John@example.com");
+    var userJohn = await connection.Accounts.Users.GetByNameAsync("John@example.com");
     userJohn.LastName = "Smith";
-    await userJohn.Save();
+    await userJohn.SaveAsync();
 }
 ...
 ```
@@ -272,16 +316,16 @@ public async void ChangeUserLastNameAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Changing_User_Password.md
 
-Passwords are stored in the system in the form of hashes and object **StiUser** not return hem. To change the password used method **ChangePassword()** (**ChangePasswordAsync()**). The parameters you must specify the current password and new:
+Passwords are stored in the system as hashes, and the **StiUser** object does not return them. To change a password, use the **ChangePassword()** method (**ChangePasswordAsync()**) with the current password and the new one:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void ChangeUserPassword()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var userJohn = connection.Accounts.Users.GetByName("John@example.com");
     userJohn.ChangePassword("JohnPassword", "NewPassword");
@@ -293,12 +337,12 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void ChangeUserPasswordAsync()
+public async Task ChangeUserPasswordAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     var userJohn = await connection.Accounts.Users.GetByNameAsync("John@example.com");
     await userJohn.ChangePasswordAsync("JohnPassword", "NewPassword");
@@ -312,20 +356,20 @@ public async void ChangeUserPasswordAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Creating_New_User.md
 
-Creating new users goes through the creation of a new object **StiUser** and it is storing through the methods **Save()** or **SaveAsync()**:
+To create a user, call the **New()** method of **connection.Accounts.Users** with the user name and the password, set the properties of the new **StiUser** object and save it with the **Save()** method (**SaveAsync()**). Without a role, the user gets the **User** role. The number of users in a workspace is limited by your Stimulsoft Cloud subscription:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void CreateNewUser()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var newUser = connection.Accounts.Users.New();
-    newUser.UserName = "UserName@example.com";
-    newUser.Password = "UserPassword";
+    var newUser = connection.Accounts.Users.New("NewUserName@example.com", "UserPassword");
+    newUser.FirstName = "John";
+    newUser.LastName = "Smith";
     newUser.Save();
 }
 ...
@@ -335,34 +379,35 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void CreateNewUserAsync()
+public async Task CreateNewUserAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var newUser = connection.Accounts.Users.New();
-    newUser.UserName = "UserName@example.com";
-    newUser.Password = "UserPassword";
+    var newUser = connection.Accounts.Users.New("NewUserName@example.com", "UserPassword");
+    newUser.FirstName = "John";
+    newUser.LastName = "Smith";
     await newUser.SaveAsync();
 }
 ...
 ```
 
-In addition you can create a user through **Roles** using the method **NewUser()**:
+The **NewUser()**, **NewManager()** and **NewAdministrator()** methods create a user with the matching role. You can also create a user from a role with the **NewUser()** method of the **StiRole** object; save this user too:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void NewUserFromRole()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var managerRole = connection.Accounts.Roles.ManagerRole;
     var newUser = managerRole.NewUser("NewUserName@example.com", "Password");
+    newUser.Save();
 
     connection.Accounts.Users.Logout();
 }
@@ -375,16 +420,16 @@ public void NewUserFromRole()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Deleting_User.md
 
-Remove element by calling **Delete()** (**DeleteAsync()**) the object class **StiUser** or by calling one of the methods **DeleteByKey()**, **DeleteByKeyAsync()**, **DeleteByName()**, **DeleteByNameAsync()** from collection **StiCloudConnection****.Accounts.****Users**:
+To delete a user, call the **Delete()** method (**DeleteAsync()**) of the **StiUser** object or one of the **DeleteByKey()**, **DeleteByName()** methods (**DeleteByKeyAsync()**, **DeleteByNameAsync()**) of **connection.Accounts.Users**:
 
 **.NET API**
 
-```
+```csharp
 ...
-public void DeleteItem()
+public void DeleteUser()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var user = connection.Accounts.Users.GetByKey("UserKey");
     if (user != null)
@@ -397,16 +442,16 @@ public void DeleteItem()
 ...
 ```
 
-Asynchronous example:
+Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void DeleteItemAsync()
+public async Task DeleteUserAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     await connection.Accounts.Users.DeleteByNameAsync("JohnSmith@example.com");
 
@@ -415,22 +460,24 @@ public async void DeleteItemAsync()
 ...
 ```
 
+A deleted user is moved to the recycle bin and can be restored with the **RestoreByKey()** method (**RestoreByKeyAsync()**). To delete a user permanently, pass **false** as the second parameter of **DeleteByKey()** or **DeleteByName()**.
+
 ---
 
 # Logging Out
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Users/Logging_Out.md
 
-After all actions the user must log out. To do this, you can use the class methods **Logout()** or **LogoutAsync()**.
+When the work is done, log out with the **Logout()** method (**LogoutAsync()**):
 
 **.NET API**
 
-```
+```csharp
 ...
 public void Logout()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     //Enter your code
 
@@ -443,12 +490,12 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void LogoutAsync()
+public async Task LogoutAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     //Enter your code
 
@@ -463,11 +510,19 @@ public async void LogoutAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/index.md
 
-The basis of the **Stimulsoft Cloud** functionality is operations on items. The item is an object that can be visually observed in the object tree on the left side of the interface of the client application. All items are inherited from the root abstract class **StiItem** and, there is one of the following classes depending on the functionality provided:
+The basis of the **Stimulsoft Cloud** functionality is operations on items. An item is an object that you see in the tree of items of the client application. All items inherit the abstract **StiItem** class; the class of an item depends on what it does:
 
-* **StiFolderItem** - provides a hierarchical tree structure elements;
+* **StiFolderItem** - a folder, it builds the tree of items;
 
-* **StiReportTemplateItem** - report template for building;
+* **StiReportTemplateItem** - a report template; its **ContentType** property tells if it is a report, a dashboard or a form;
+
+* **StiReportSnapshotItem** - a rendered report;
+
+* **StiFileItem** - a file, for example a report exported to PDF; its type is a value of **StiFileType**.
+
+An item is created by a method of the folder that holds it, such as **NewFolder()**, **NewReportTemplate()** or **NewFile()**; the root folder is **connection.Items.Root**.
+
+The API is shared with Stimulsoft Server, so it also has the data source, calendar, contact list and scheduler items and the methods that create them. Stimulsoft Cloud does not support these items.
 
 ---
 
@@ -475,23 +530,23 @@ The basis of the **Stimulsoft Cloud** functionality is operations on items. The 
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Creating_and_Saving_Items.md
 
-Position in the hierarchical tree structure of elements defined by the connection element and folders. Therefore, to create the item, you must first create an object of type **StiFolderItem**, specifying its position in the tree, and then use one of the methods to create an item of a particular type. The root element of the tree is represented by an instance of the class **StiFolderItem: StiCloudConnection.Items.Root**. After defining properties of the new item is necessary to perform his method **StiItem.Save()** or **StiItem.SaveAsync()**. The following example shows how to create a folder in the root of the tree of elements and add the calendar (describes Monday) to this folder:
+The position of an item in the tree is set by its folder. To create an item, take the folder (the root folder is **connection.Items.Root**), call the method that creates an item of the needed type, set the properties of the new item and save it with the **Save()** method (**SaveAsync()**). The following example creates a folder in the root folder and adds a report template to it:
 
 **.NET API**
 
-```
+```csharp
 ...
-public void CreateNewCalendarItem()
+public void CreateNewReportTemplateItem()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var folderItem = connection.Items.Root.NewFolder("folder");
+    var folderItem = connection.Items.Root.NewFolder("Reports");
     folderItem.Save();
 
-    var calendarItem = folderItem.NewCalendar("NewCalendar");
-    calendarItem.Dates.Add(new StiCalendarDate("Monday", StiDaysOfWeek.Monday));
-    calendarItem.Save();
+    var reportTemplateItem = folderItem.NewReportTemplate("Sales");
+    reportTemplateItem.Description = "Monthly sales";
+    reportTemplateItem.Save();
 }
 ...
 ```
@@ -500,22 +555,24 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void CreateNewCalendarItemAsync()
+public async Task CreateNewReportTemplateItemAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var folderItem = connection.Items.Root.NewFolder("folder");
+    var folderItem = connection.Items.Root.NewFolder("Reports");
     await folderItem.SaveAsync();
 
-    var calendarItem = folderItem.NewCalendar("NewCalendar");
-    calendarItem.Dates.Add(new StiCalendarDate("Monday", StiDaysOfWeek.Monday));
-    await calendarItem.SaveAsync();
+    var reportTemplateItem = folderItem.NewReportTemplate("Sales");
+    reportTemplateItem.Description = "Monthly sales";
+    await reportTemplateItem.SaveAsync();
 }
 ...
 ```
+
+The new report template is empty; its report is uploaded after the item is saved, see Resource Item.
 
 ---
 
@@ -523,27 +580,71 @@ public async void CreateNewCalendarItemAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Sharing_Items.md
 
-To work with elements uses a unique identifier - keys. They are assigned automatically when you create elements.
+Report templates, report snapshots and files can be shared: a shared item opens by a link outside the client application. To share an item, call the **SetShare()** method (**SetShareAsync()**) of a **StiReportTemplateItem**, **StiReportSnapshotItem** or **StiFileItem** object with the access level, a value of the **StiShareLevel** enumeration:
 
-Press the **Access Key** command from the **More** menu to get the key.
+* **Private** - the item is not shared, only the users of its workspace see it;
 
-The key can be used to specify a particular item in the API and to access an item outside over HTTP. This example demonstrates a simple HTML-page that provides access to the report in the public domain:
+* **Team** - the item is shared with the users of its workspace;
+
+* **Registered** - the item is shared with all registered users;
+
+* **Public** - the item is shared with everyone who has the link.
+
+The second parameter is the date when the access by the link ends; without it, the link does not expire. The **GetShare()** method (**GetShareAsync()**) returns a **StiShareSettings** object with the access level (**Level**), the end date (**Expiries**) and the link (**Url**):
 
 **.NET API**
 
-```
+```csharp
 ...
+public void ShareReport()
+{
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
+
+    var report = connection.Items.GetByKey("ReportTemplateItemKey") as StiReportTemplateItem;
+    report.SetShare(StiShareLevel.Public, DateTime.Now.AddDays(30));
+
+    var shareUrl = report.GetShare().Url;
+}
+...
+```
+
+Asynchronous method:
+
+**.NET API**
+
+```csharp
+...
+public async Task ShareReportAsync()
+{
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
+
+    var report = await connection.Items.GetByKeyAsync("ReportTemplateItemKey") as StiReportTemplateItem;
+    await report.SetShareAsync(StiShareLevel.Public);
+
+    var settings = await report.GetShareAsync();
+    var shareUrl = settings.Url;
+}
+...
+```
+
+The **RefreshShareUrl()** method (**RefreshShareUrlAsync()**) creates a new link and returns it; the previous link stops working. To stop sharing an item, set the **Private** level.
+
+The link can be placed on a web page, for example in an iframe; replace **SHARE_URL** with the link from the **Url** property:
+
+**HTML**
+
+```html
 <html>
 <head>
     <title>Sharing example</title>
 </head>
 <body>
     <p style="font-size: 40px;">The example of shared report.</p>
-    <br>
-    <iframe src="https://reports.stimulsoft.com/share/13f5d51dd5294a9483facdf61299000a"></iframe>
+    <iframe src="SHARE_URL"></iframe>
 </body>
 </html>
-...
 ```
 
 ---
@@ -552,25 +653,22 @@ The key can be used to specify a particular item in the API and to access an ite
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Getting_Item.md
 
-To get an existing item is necessary to know the key that is passed to the method as a parameter. Use methods **StiItem.GetByKey()** and **StiItem.GetByKeyAsync()**:
+To get an existing item, you need its key. Pass it to the **GetByKey()** method (**GetByKeyAsync()**) of **connection.Items**; the method returns **null** if there is no such item:
 
 **.NET API**
 
-```
+```csharp
 ...
-public void GetCalendarItem()
+public void GetReportTemplateItem()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var item = connection.Items.GetByKey("CalendarItemKey");
-    if (item != null)
+    var item = connection.Items.GetByKey("ReportTemplateItemKey");
+    var reportTemplateItem = item as StiReportTemplateItem;
+    if (reportTemplateItem != null)
     {
-        var calendarItem = item as StiCalendarItem;
-        if (calendarItem != null)
-        {
-            var calendarItemDescription = calendarItem.Description;
-        }
+        var description = reportTemplateItem.Description;
     }
 }
 ...
@@ -580,21 +678,18 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void GetCalendarItemAsync()
+public async Task GetReportTemplateItemAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var item = await connection.Items.GetByKeyAsync("CalendarItemKey");
-    if (item != null)
+    var item = await connection.Items.GetByKeyAsync("ReportTemplateItemKey");
+    var reportTemplateItem = item as StiReportTemplateItem;
+    if (reportTemplateItem != null)
     {
-        var calendarItem = item as StiCalendarItem;
-        if (calendarItem != null)
-        {
-            var calendarItemDescription = calendarItem.Description;
-        }
+        var description = reportTemplateItem.Description;
     }
 }
 ...
@@ -606,19 +701,20 @@ public async void GetCalendarItemAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Getting_List_of_Items.md
 
-To find or process items, there is a method that allows you to get a list of all objects **StiItem**, to which the current user can access. Use the method **FetchAll()** (**FetchAllAsync()**).
+To get the items of a folder, use the **FetchChilds()** method (**FetchChildsAsync()**) of the folder, for example of the root folder **connection.Items.Root**. The **FetchAll()** method (**FetchAllAsync()**) of **connection.Items** returns all items that the current user can access:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void ProcessItems()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
+
     var items = connection.Items.Root.FetchChilds();
 
-    //find folder with name "Folder1"
+    //find the folder with the name "Folder1"
     var folder1 = items.First(a => a.Name == "Folder1");
 }
 ...
@@ -628,15 +724,16 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void ProcessItemsAsync()
+public async Task ProcessItemsAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
+
     var items = await connection.Items.Root.FetchChildsAsync();
 
-    //is exist any folder
+    //is there any folder
     var isFolder = items.Any(a => a.IsFolder);
 }
 ...
@@ -648,21 +745,21 @@ public async void ProcessItemsAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Deleting_Item.md
 
-Remove element by calling **Delete()** (**DeleteAsync()**):
+To delete an item, call its **Delete()** method (**DeleteAsync()**). By default, the item is moved to the recycle bin; pass **false** as the first parameter to delete it permanently. Pass **true** as the second parameter to skip the items that cannot be deleted:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void DeleteItem()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var item = connection.Items.GetByKey("CalendarItemKey");
+    var item = connection.Items.GetByKey("ItemKey");
     if (item != null)
     {
-        //Delete item with skipping undeletable items
+        //move the item to the recycle bin and skip the undeletable items
         item.Delete(true, true);
     }
 }
@@ -673,17 +770,17 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void DeleteItemAsync()
+public async Task DeleteItemAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var item = await connection.Items.GetByKeyAsync("CalendarItemKey");
+    var item = await connection.Items.GetByKeyAsync("ItemKey");
     if (item != null)
     {
-        //Delete item without moving it into the recycle bin
+        //delete the item permanently, without the recycle bin
         await item.DeleteAsync(false);
     }
 }
@@ -696,62 +793,59 @@ public async void DeleteItemAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Resource_Item.md
 
-Some element types (**StiFileItem**, **StiReportSnapshotItem**, **StiReportTemplateItem**) include resources. Using the methods **UploadFromFile()**, **UploadFromFileAsync()**, **UploadFromArray()**, **UploadFromArrayAsync()**, **DownloadToFile()**, **DownloadToFileAsync()**, **DownloadToArray()**, **DownloadToArrayAsync()**. You can manipulate the data contained in these resources. For example, creating a file on the cloud with the loading data into it looks like this:
+Some item types (**StiFileItem**, **StiReportSnapshotItem**, **StiReportTemplateItem**) hold content. Upload it with the **UploadFromFile()**, **UploadFromArray()**, **UploadFromStream()** methods and download it with the **DownloadToFile()**, **DownloadToArray()**, **DownloadToStream()** methods; each of them has an asynchronous version. Save a new item before you upload its content. For example, a file is created in the cloud and filled with data like this:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void CreateNewFile()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var content = File.ReadAllBytes(@"C:\testfile.xml");
-
-    var newFile = connection.Items.Root.NewFile("TestFile.xml");
+    var newFile = connection.Items.Root.NewFile("TestFile.xml", StiFileType.Xml);
     newFile.Save();
-
     newFile.UploadFromArray(content);
 }
 ...
 ```
 
-Asynchronous method:
+An asynchronous method that creates a report template and uploads a report file to it:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void CreateNewTemplateAsync()
+public async Task CreateNewTemplateAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     var newTemplate = connection.Items.Root.NewReportTemplate("Master-Detail");
     await newTemplate.SaveAsync();
-
     await newTemplate.UploadFromFileAsync(@"C:\master-detail.mrt");
 }
 ...
 ```
 
-Loading item from the server and saving it to a file on the local computer as follows:
+Downloading an item from the server to a file on the local computer:
 
 **.NET API**
 
-```
+```csharp
 ...
 public void DownloadFile()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var newFile = connection.Items.GetByKey("FileItemKey");
-    if (newFile is StiFileItem)
+    var fileItem = connection.Items.GetByKey("FileItemKey") as StiFileItem;
+    if (fileItem != null)
     {
-        var data = (newFile as StiFileItem).DownloadToArray();
-        File.WriteAllBytes(@"c:\newfile", data);
+        var data = fileItem.DownloadToArray();
+        File.WriteAllBytes(@"C:\newfile.xml", data);
     }
 }
 ...
@@ -761,17 +855,17 @@ Asynchronous method:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void DownloadFileAsync()
+public async Task DownloadFileAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var report = await connection.Items.GetByKeyAsync("ReportTemplateItemKey");
-    if (report is StiReportTemplateItem)
+    var report = await connection.Items.GetByKeyAsync("ReportTemplateItemKey") as StiReportTemplateItem;
+    if (report != null)
     {
-        await (report as StiReportTemplateItem).DownloadToFileAsync(@"C:\Master-Detail.mrt");
+        await report.DownloadToFileAsync(@"C:\Master-Detail.mrt");
     }
 }
 ...
@@ -783,16 +877,26 @@ public async void DownloadFileAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/API/Items/Running_Report.md
 
-The result of creating Report Template in the tree is a new element type **StiReportTemplateItem**. This object describes the report without data. Designing items of the report is made through the Navigator interface, but managing the construction is possible by means of appropriate methods **StiReportTemplateItem.Run()** and **StiReportTemplateItem.RunAsync()**. The parameter specifies the item **StiReportTemplateItem** or **StiFileItem** where you saved the rendered report. The object must be created before saving. The item **StiFileItem** can be one of the possible types of enumeration **StiFileType** (ReportSnapshot, PDF, XPS, PowerPoint, HTML, Text, RichText, Word, OpenDocumentWriter, Excel, OpenDocumentCalc, Data, Image, XML, XSD, CSV, DBF). One of these values are specified in the method **StiCloudConnection.Items.Root.NewFile()** as a parameter. The following example creates a report template, loads data into it and runs the report, after which the result is stored in the report snapshot:
+> **Information**
+>
+> Running reports from the .NET API is not available in Stimulsoft Cloud: the server refuses the **Run()** and **RunAsync()** methods with the **AccessDenied** notice, and they throw **StiServerException**. The same applies to the export of report snapshots. Run and export reports in the report viewer of Stimulsoft Cloud or with the REST API and a key of the REST API, see [API Keys](../../REST_API/API_Keys/index.md).
+
+A report template in the tree of items is a **StiReportTemplateItem** item. It describes the report without data. Reports are designed in the designer, and the **Run()** method (**RunAsync()**) of **StiReportTemplateItem** builds them. Its parameter is the item where the rendered report is saved; create and save this item before the run:
+
+* **StiReportSnapshotItem** - the rendered report itself;
+
+* **StiFileItem** - a document of the file type of the item, which is the second parameter of **NewFile()**: **Pdf**, **Xps**, **PowerPoint**, **Html**, **Text**, **RichText**, **Word**, **OpenDocumentWriter**, **Excel**, **OpenDocumentCalc**, **Data**, **Csv**, **Dbf**, **Dif**, **Sylk**, **Xml**, **Json** or **Image** of the **StiFileType** enumeration.
+
+The following example creates a report template, uploads a report file to it and runs the report; the result is saved to a report snapshot:
 
 **.NET API**
 
-```
+```csharp
 ...
-public void RunReportToShapshot()
+public void RunReportToSnapshot()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var reportTemplateItem = connection.Items.Root.NewReportTemplate("report-template");
     reportTemplateItem.Save();
@@ -800,21 +904,22 @@ public void RunReportToShapshot()
 
     var reportSnapshotItem = connection.Items.Root.NewReportSnapshot("report-snapshot");
     reportSnapshotItem.Save();
+
     reportTemplateItem.Run(reportSnapshotItem);
 }
 ...
 ```
 
-Asynchronous method creates a report template, converts data and runs the report, after which the result is stored in the PDF file:
+An asynchronous method that runs the report and saves the result to a PDF file:
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void RunReportToPdfFileAsync()
+public async Task RunReportToPdfFileAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     var reportTemplateItem = connection.Items.Root.NewReportTemplate("report-template");
     await reportTemplateItem.SaveAsync();
@@ -822,6 +927,7 @@ public async void RunReportToPdfFileAsync()
 
     var pdfReportItem = connection.Items.Root.NewFile("report.pdf", StiFileType.Pdf);
     await pdfReportItem.SaveAsync();
+
     await reportTemplateItem.RunAsync(pdfReportItem);
 }
 ...
@@ -833,37 +939,43 @@ public async void RunReportToPdfFileAsync()
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/index.md
 
-REST API allows you quick and easy access to the main functions of **Stimulsoft Cloud** and automates user actions of the system in your application. Access points to the REST-services should be on your domain and be accessible via HTTP/HTTPS. For example, we will use the online version of Stimulsoft Cloud with the URL [https://cloud.stimulsoft.com](https://reports.stimulsoft.com). A relative path begins with the prefix /1/ which means the first version of REST API.
+REST API allows you quick and easy access to the main functions of **Stimulsoft Cloud** and automates user actions of the system in your application. Access points to the REST-services should be on your domain and be accessible via HTTP/HTTPS. For example, we will use the online version of Stimulsoft Cloud with the URL [https://cloud.stimulsoft.com](https://cloud.stimulsoft.com). A relative path begins with the prefix /1/ which means the first version of REST API.
+
+> **Information**
+>
+> Stimulsoft Cloud does not support all of the REST API. A report template is run (/1/reporttemplates/&lt;reporttemplatekey&gt;/run) only with a key of the REST API, see [API Keys](API_Keys/index.md); with the session key of the login, the run is refused with the AccessDenied notice. The tree of items holds folders, report templates, report snapshots and files. The number of items and the size of uploaded files are limited by your Stimulsoft Cloud plan.
 
 | **EndPoint** | **HTTP Verb** | **Action** |
 | --- | --- | --- |
 | /1/login | GET | [Login registered user](Login.md) |
 | /1/logout | DELETE | [User logout](Logout.md) |
+| /1/apikeys | GET | [Getting a list of the keys of the REST API](API_Keys/GET_List.md) |
+| /1/apikeys | POST | [Creating a key of the REST API](API_Keys/POST_Create.md) |
+| /1/apikeys/&lt;KeyId&gt; | DELETE | [Deleting a key of the REST API](API_Keys/DELETE.md) |
 | /1/signup | POST | [New user registration](SignUp.md) |
 | /1/users | GET | [Getting a list of users](Users/Get_List.md) |
 | /1/users | POST | [Creating a new user](Users/Post_Create.md) |
-| /1/users/&lt;UserId&gt; | GET | [Getting information about the user <UserId>](Users/Get_Info.md) |
-| /1/users/&lt;UserId&gt; | PUT | [Changing user information <UserId>](Users/Put_Edit.md) |
-| /1/users/&lt;UserId&gt; | DELETE | [Removing a user <UserId>](Users/Delete.md) |
+| /1/users/&lt;UserId&gt; | GET | [Getting information about the user &lt;UserId&gt;](Users/Get_Info.md) |
+| /1/users/&lt;UserId&gt; | PUT | [Changing user information &lt;UserId&gt;](Users/Put_Edit.md) |
+| /1/users/&lt;UserId&gt; | DELETE | [Removing a user &lt;UserId&gt;](Users/Delete.md) |
 | /1/users/current | GET | [Getting information about the current user](Users/Get_Info.md) |
 | /1/users/current | PUT | [Changing the current user information](Users/Put_Edit.md) |
 | /1/users/&lt;UserId&gt;/changepassword | PUT | [Change user password](Users/Change_password.md) |
 | /1/users/current/changepassword | PUT | [Changing the password of the current user](Users/Change_password.md) |
-| /1/users/&lt;UserId&gt;/resetpassword | PUT | [Initialize reset the user's <UserId>  password](Users/Reset_password.md) |
-| /1/users/current/resetpassword | PUT | [Initialize the current user password reset](Users/Reset_password.md) |
+| /1/users/&lt;Email&gt;/resetpassword | PUT | [Initialize the password reset of the user with this email](Users/Reset_password.md) |
 | /1/resetpassword/secretcode | PUT | [Confirm password reset by a secret code](Users/Reset_password.md) |
 | /1/items | GET | [Getting a list of items](Items/Get_List.md) |
-| /1/items/&lt;ItemId&gt; | GET | [Getting information about the element <ItemId>](Items/GET_Info.md) |
+| /1/items/&lt;ItemId&gt; | GET | [Getting information about the element &lt;ItemId&gt;](Items/GET_Info.md) |
 | /1/items | POST | [Create a new item](Items/POST_Create.md) |
-| /1/items/&lt;ItemId&gt; | PUT | [Changing information about the element <ItemId>](Items/PUT_Edit.md) |
-| /1/items/&lt;ItemId&gt; | DELETE | [Deleting an element <ItemId>](Items/DELETE.md) |
-| /1/items/&lt;ItemId&gt;/share | GET | [Getting information about public access to the element <ItemId>](Items/Share/GET_Info.md) |
-| /1/items/&lt;ItemId&gt;/share | PUT | [Changing data on public access to the element <ItemId>](Items/Share/PUT_Edit.md) |
-| /1/items/&lt;ItemId&gt;/share | DELETE | [Removing an element <ItemId> from public access](Items/Share/DELETE_Reset.md) |
+| /1/items/&lt;ItemId&gt; | PUT | [Changing information about the element &lt;ItemId&gt;](Items/PUT_Edit.md) |
+| /1/items/&lt;ItemId&gt; | DELETE | [Deleting an element &lt;ItemId&gt;](Items/DELETE.md) |
+| /1/items/&lt;ItemId&gt;/share | GET | [Getting information about public access to the element &lt;ItemId&gt;](Items/Share/GET_Info.md) |
+| /1/items/&lt;ItemId&gt;/share | PUT | [Changing data on public access to the element &lt;ItemId&gt;](Items/Share/PUT_Edit.md) |
+| /1/items/&lt;ItemId&gt;/share | DELETE | [Removing an element &lt;ItemId&gt; from public access](Items/Share/DELETE_Reset.md) |
 | /1/reporttemplates | GET | [Getting a list of report templates](Report_Template/GET_List.md) |
-| /1/reporttemplates/&lt;ReportTemplateId&gt;/ | GET | [Getting information about the report template <ReportTemplateId>](Report_Template/GET_Info.md) |
+| /1/reporttemplates/&lt;ReportTemplateId&gt;/ | GET | [Getting information about the report template &lt;ReportTemplateId&gt;](Report_Template/GET_Info.md) |
 | /1/reporttemplates | POST | [Creating a new report template](Report_Template/POST_Create.md) |
-| /1/reporttemplates/&lt;ReportTemplateId&gt;/ | DELETE | [Removing a report template <ReportTemplateId>](Report_Template/DELETE.md) |
+| /1/reporttemplates/&lt;ReportTemplateId&gt;/ | DELETE | [Removing a report template &lt;ReportTemplateId&gt;](Report_Template/DELETE.md) |
 | /1/reporttemplates/&lt;ReportTemplateId&gt;/duplicate | POST | [Creating a new copy of the report template in a cloud of the logged-in user.](Report_Template/POST_Duplicate.md) |
 
 ---
@@ -897,7 +1009,7 @@ Error example:
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserFetchAll",
@@ -915,7 +1027,7 @@ Another error example:
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserSave",
@@ -931,7 +1043,7 @@ Example of successful command execution, not returning data:
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserLogout",
@@ -966,7 +1078,7 @@ In POST-data must specify the JSON-object describing a new user:
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FirstName': 'John',
@@ -979,19 +1091,22 @@ In POST-data must specify the JSON-object describing a new user:
 
 **CURL example**:
 
+```bash
 curl -X POST -d "{ 'FirstName': 'John', 'LastName': 'Doe', 'UserName': 'j@d.com', 'Password': '111111' }" https://cloud.stimulsoft.com/1/signup
+```
 
 **Returns**:
 
-The JSON object containing the field ResultUserKey with the key of the new user. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field ResultUserKey with the key of the new user. ResultActivationByEmail is true if the new user must confirm the email address before the first login. ResultLoginPossible is true if a user with this user name and password already exists: no user is created, and you can log in. The success of the command execution is checked by the content of the field ResultSuccess.
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserSignUp",
     "ResultUserKey": "ddb025415b68494ca8a9aee27ad73bc1",
+    "ResultActivationByEmail": true,
     "ResultSuccess": true
 }
 ...
@@ -1021,15 +1136,17 @@ Two custom header: x-sti-UserName and x-sti-Password, containing the username an
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-UserName: a@a.com" -H "x-sti-Password: 111111" https://cloud.stimulsoft.com/1/login
+```
 
 **Returns**:
 
-The JSON object containing the field ResultSessionKey, which will be further used for communication with the service. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field ResultSessionKey, which will be further used for communication with the service, and the keys of the workspace (ResultWorkspaceKey) and the user (ResultUserKey). The success of the command execution is checked by the content of the field ResultSuccess.
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserLogin",
@@ -1060,9 +1177,6 @@ The JSON object containing the field ResultSessionKey, which will be further use
         },
         "Key": "50a4f98ec1804a6498829b05554c5608"
     },
-    "ResultProductInfo": {
-        "ProductName": "Stimulsoft Cloud"
-    },
     "ResultSuccess": true
 }
 ...
@@ -1092,7 +1206,9 @@ A custom header x-sti-SessionKey contains the session key of the current user.
 
 **CURL example**:
 
+```bash
 curl -X DELETE -H "x-sti-SessionKey: 1638c5f0e7d347dabb7651f194768a7e" https://cloud.stimulsoft.com/1/logout
+```
 
 **Returns**:
 
@@ -1100,10 +1216,224 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserLogout",
+    "ResultSuccess": true
+}
+...
+```
+
+---
+
+# API Keys
+
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/API_Keys/index.md
+
+A key of the REST API lets an application call the REST API of **Stimulsoft Cloud** on behalf of a user without the password and without the login. The key opens only the groups of commands chosen when it is created, and it expires after the chosen number of days. In Stimulsoft Cloud, running a report template and exporting a report snapshot work only with a key.
+
+A key starts with sti_. Send it in the Authorization header with the Bearer scheme instead of the x-sti-SessionKey header; a request with a key must not have the x-sti-SessionKey header:
+
+```bash
+curl -X GET -H "Authorization: Bearer sti_gVIDMamdGaV2UNBFzxfgV9uc-qx9_zvLMxeNo4Yjn6A" https://cloud.stimulsoft.com/1/items
+```
+
+**Scopes**
+
+A key opens the groups of commands of its scopes. A scope is a group and a level: read opens the GET requests of the group, write opens all the requests of the group and includes read. The * scope opens all the groups.
+
+| **Scopes** | **Requests** |
+| --- | --- |
+| items:read, items:write | The items of the tree: /1/items and the access by a link (/1/items/&lt;itemkey&gt;/share). |
+| reporttemplates:read, reporttemplates:write | The report templates: /1/reporttemplates, the run of a report (/run) and the copy of a report template (/duplicate). |
+| reportsnapshots:read, reportsnapshots:write | The report snapshots: /1/reportsnapshots and the export of a report snapshot (/export). |
+| files:read, files:write | The files: /1/files, the creation, the download and the deletion of a file. |
+| users:read, users:write | The users: /1/users, except the change and the reset of a password. |
+| db:read, db:write | The databases of Stimulsoft Cloud: /1/db. |
+
+Any key can get the status of a task (GET /1/task/&lt;taskkey&gt;) and the current user (GET /1/users/current). A key never opens the other commands: the login and the logout, the sign up, the change and the reset of a password, the keys themselves and all the commands out of the groups above.
+
+For example, the export of a report (see [Export](../Export/index.md)) needs a key with the files:write and reporttemplates:write scopes: the file for the result is created, the report template is run, and the file is downloaded.
+
+**Limits**
+
+A key works while it is not expired, its user can log in, and the workspace of the user has an active subscription of Stimulsoft Cloud. Otherwise, and when the key has no scope for the request, the answer has ResultSuccess false and the reason in ResultNotice.
+
+The keys are created, listed and deleted with the session key of the login, not with another key:
+
+| **Name** | **Description** |
+| --- | --- |
+| [GET List](GET_List.md) | Getting a list of the keys of the logged-in user. |
+| [POST Create](POST_Create.md) | Creating a new key for the logged-in user. |
+| [DELETE](DELETE.md) | Deleting a key of the logged-in user. |
+
+---
+
+# GET List
+
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/API_Keys/GET_List.md
+
+**Description**:
+
+Getting a list of the keys of the REST API of the logged-in user.
+
+**Url Structure**:
+
+https://cloud.stimulsoft.com/1/apikeys
+
+**Method**:
+
+GET
+
+**Parameters**:
+
+A custom header x-sti-SessionKey contains the session key of the current user.
+
+**CURL example**:
+
+```bash
+curl -X GET -H "x-sti-SessionKey: 1716cdf3dd2b480580824798a03f030d" https://cloud.stimulsoft.com/1/apikeys
+```
+
+**Returns**:
+
+The JSON object containing the field ResultApiKeys with the list of the keys: the identifier (Key), the name, the last characters of the key (Hint), the scopes, the time of creation, the time of expiration and the time of the last use (LastUsed). The keys themselves are not returned. The success of the command execution is checked by the content of the field ResultSuccess.
+
+**Sample JSON response**
+
+```json
+...
+{
+    "Ident": "ApiKeyFetchAll",
+    "ResultApiKeys": [
+        {
+            "UserKey": "50a4f98ec1804a6498829b05554c5608",
+            "Name": "Export",
+            "Hint": "jn6A",
+            "Scopes": "files:write,reporttemplates:write",
+            "Created": "\/Date(1796981400000)\/",
+            "Expires": "\/Date(1804757400000)\/",
+            "LastUsed": "\/Date(1797067800000)\/",
+            "Key": "910bbeed85b8d7f1293418d233cbb9a8"
+        },
+        {
+            "UserKey": "50a4f98ec1804a6498829b05554c5608",
+            "Name": "Reading",
+            "Hint": "LiEA",
+            "Scopes": "items:read",
+            "Created": "\/Date(1796117400000)\/",
+            "Key": "e21efd1e4e20e413a1cc4f749df60af0"
+        }
+    ],
+    "ResultSuccess": true
+}
+...
+```
+
+---
+
+# POST Create
+
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/API_Keys/POST_Create.md
+
+**Description**:
+
+Creating a new key of the REST API for the logged-in user.
+
+**Url Structure**:
+
+https://cloud.stimulsoft.com/1/apikeys
+
+**Method**:
+
+POST
+
+**Parameters**:
+
+A custom header x-sti-SessionKey contains the session key of the current user. In POST-data must specify the JSON-object describing the new key: Name is the name of the key, up to 100 characters; Scopes is the list of the scopes separated by commas, or * for all of them; ExpiresDays is the number of days the key works, from 1 to 365, 30 by default. To create a key without an expiration date, set NoExpiration to true instead of ExpiresDays.
+
+**POST-data in the JSON-object**
+
+```json
+...
+{
+    'Name': 'Export',
+    'Scopes': 'files:write,reporttemplates:write',
+    'ExpiresDays': 90
+}
+...
+```
+
+**CURL example**:
+
+```bash
+curl -X POST -H "x-sti-SessionKey: 1716cdf3dd2b480580824798a03f030d" -d "{ 'Name': 'Export', 'Scopes': 'files:write,reporttemplates:write', 'ExpiresDays': 90 }" https://cloud.stimulsoft.com/1/apikeys
+```
+
+**Returns**:
+
+The JSON object containing the field ResultSecret with the key itself and the field ResultApiKey with its description: Key is the identifier of the key for the DELETE request, Hint is the last characters of the key, Scopes, Created and Expires. The key is shown only in this answer, and the server keeps only its hash: save the key right away. The success of the command execution is checked by the content of the field ResultSuccess.
+
+**Sample JSON response**
+
+```json
+...
+{
+    "Ident": "ApiKeyCreate",
+    "ResultApiKey": {
+        "UserKey": "50a4f98ec1804a6498829b05554c5608",
+        "Name": "Export",
+        "Hint": "jn6A",
+        "Scopes": "files:write,reporttemplates:write",
+        "Created": "\/Date(1796981400000)\/",
+        "Expires": "\/Date(1804757400000)\/",
+        "Key": "910bbeed85b8d7f1293418d233cbb9a8"
+    },
+    "ResultSecret": "sti_gVIDMamdGaV2UNBFzxfgV9uc-qx9_zvLMxeNo4Yjn6A",
+    "ResultSuccess": true
+}
+...
+```
+
+---
+
+# DELETE
+
+Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/API_Keys/DELETE.md
+
+**Description**:
+
+Deleting a key of the REST API of the logged-in user. The deleted key stops working at once.
+
+**Url Structure**:
+
+https://cloud.stimulsoft.com/1/apikeys/apikeykey
+
+**Method**:
+
+DELETE
+
+**Parameters**:
+
+A custom header x-sti-SessionKey contains the session key of the current user. The apikeykey parameter in the URI is the identifier of the key, the Key field of the description of the key, not the key itself.
+
+**CURL example**:
+
+```bash
+curl -X DELETE -H "x-sti-SessionKey: 1716cdf3dd2b480580824798a03f030d" https://cloud.stimulsoft.com/1/apikeys/910bbeed85b8d7f1293418d233cbb9a8
+```
+
+**Returns**:
+
+The JSON object containing the field ResultSuccess which indicates that the command is executed successfully.
+
+**Sample JSON response**
+
+```json
+...
+{
+    "Ident": "ApiKeyDelete",
     "ResultSuccess": true
 }
 ...
@@ -1156,15 +1486,17 @@ A custom header x-sti-SessionKey contains the session key of the current user. Y
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: 55397673d1604f3a9aabf57c4ebaf856" https://cloud.stimulsoft.com/1/users
+```
 
 **Returns**:
 
-The JSON object containing the field ResultSessionKey, which is a list of members of the current workspace. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field ResultUsers, which is a list of members of the current workspace. The success of the command execution is checked by the content of the field ResultSuccess.
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserFetchAll",
@@ -1218,15 +1550,17 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" https://cloud.stimulsoft.com/1/users/j51@d51.com
+```
 
 **Returns**:
 
-The JSON object containing the field ResultUsers, in which there is data on the user in the cloud. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field ResultUser, in which there is data on the user in the cloud. The success of the command execution is checked by the content of the field ResultSuccess.
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserGet",
@@ -1267,7 +1601,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FirstName': 'John5',
@@ -1280,7 +1614,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 
 **CURL example**:
 
+```bash
 curl -X POST -H "x-sti-SessionKey: 55397673d1604f3a9aabf57c4ebaf856" -d "{ 'FirstName': 'John5', 'LastName': 'Doe5', 'UserName': 'j5@d5.com', 'Password': '111111' }" https://cloud.stimulsoft.com/1/users
+```
 
 **Returns**:
 
@@ -1288,7 +1624,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserSave",
@@ -1321,7 +1657,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FirstName': 'John00',
@@ -1332,7 +1668,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X PUT -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -d "{ 'FirstName': 'John00', 'LastName': 'Doe00', 'RoleKey': 'Manager' }" https://cloud.stimulsoft.com/1/users/j5@d5.com
+```
 
 **Returns**:
 
@@ -1340,7 +1678,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserSave",
@@ -1373,7 +1711,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X DELETE -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" https://cloud.stimulsoft.com/1/users/j5@d5.com
+```
 
 **Returns**:
 
@@ -1381,7 +1721,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserDelete",
@@ -1414,7 +1754,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'CurrentPassword': '111111',
@@ -1425,7 +1765,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X PUT -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -d "{ 'CurrentPassword': '111111', 'NewPassword': '222222' }" https://cloud.stimulsoft.com/1/users/current/changepassword
+```
 
 **Returns**:
 
@@ -1433,7 +1775,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserChangePassword",
@@ -1466,7 +1808,9 @@ A custom header x-sti-NewPassword contains the new password. The secretcode para
 
 **CURL example**:
 
+```bash
 curl -X PUT -H "x-sti-NewPassword: 222222" -d "" https://cloud.stimulsoft.com/1/resetpassword/04c86e980d2042079ee675ae09e495e9
+```
 
 **Returns**:
 
@@ -1474,7 +1818,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "UserResetPasswordComplete",
@@ -1531,7 +1875,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. C
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -H "x-sti-ItemKey: 7800e3265d06418a9ac4feb977fd4040" -H "x-sti-AllowDeleted: true" https://cloud.stimulsoft.com/1/items
+```
 
 **Returns**:
 
@@ -1539,7 +1885,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemFetchAll",
@@ -1597,7 +1943,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: da5053abac4544e9856e05bbda14f46a" https://cloud.stimulsoft.com/1/items/d2283e85e9724859bcd024c3f7b982ea
+```
 
 **Returns**:
 
@@ -1605,7 +1953,7 @@ The JSON-object containing the field ResultItem, which is the required element o
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemGet",
@@ -1655,7 +2003,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FolderItem',
@@ -1668,7 +2016,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 
 **CURL example**:
 
+```bash
 curl -X POST -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -d "{'Ident':'FolderItem','Name':'InternalFolder','Description':'This is a second level folder','FolderKey':'7800e3265d06418a9ac4feb977fd4040'}" https://cloud.stimulsoft.com/1/items
+```
 
 **Returns**:
 
@@ -1676,7 +2026,7 @@ The JSON-object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemSave",
@@ -1709,7 +2059,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Name': 'SecondEmptyReport',
@@ -1721,7 +2071,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example:**
 
+```bash
 curl -X PUT -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -d "{'Name':'SecondEmptyReport','Description':'This is a edited report', 'FolderKey':''}" https://cloud.stimulsoft.com/1/items/ca3bfa74c8114b3a83fd08c04ab31f99
+```
 
 **Returns**:
 
@@ -1729,7 +2081,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemSave",
@@ -1762,7 +2114,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
+```bash
 curl -X DELETE -H "x-sti-SessionKey: ea8cc765d54241e18347a043e187ada3" -H "x-sti-AllowMoveToRecycleBin: false" https://cloud.stimulsoft.com/1/items/ca3bfa74c8114b3a83fd08c04ab31f99
+```
 
 **Returns**:
 
@@ -1770,7 +2124,7 @@ The success of the command execution is checked by the content of the field Resu
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ItemDelete",
@@ -1786,7 +2140,7 @@ The success of the command execution is checked by the content of the field Resu
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Items/Share/index.md
 
-Some elements of the navigator list, can have access from the outside, declared in one of the three levels ShareLevel (Private and Public). You can also set an expiration date of public access. Manually these parameters can be set on the following form:
+Some elements of the navigator list, can have access from the outside, declared by the ShareLevel field: Private (not shared, only the users of its workspace see it), Team (shared with the users of its workspace), Registered (shared with all registered users) or Public (shared with everyone who has the link). The ShareExpires field sets the date when the access by the link ends. Manually these parameters can be set on the following form:
 
 Software functionality is described using the command Items Share.
 
@@ -1794,7 +2148,7 @@ Software functionality is described using the command Items Share.
 | --- | --- |
 | **GET Info** | Getting information about access parameters of specified item in the cloud of the logged-in user |
 | **PUT Edit** | Changing information about access parameters of specified item in the cloud of the logged-in user. |
-| **DELETE Reset** | Resetting access parameters of specified item in the cloud of the logged-in user to default. These are ShareLevel, established in Private (no public access), ShareMode set in Download, as well as the absence of ShareExpires (period of validity of link of public access). |
+| **DELETE Reset** | Resetting access parameters of specified item in the cloud of the logged-in user to default. The ShareLevel field is set to Private (no access by the link), and the ShareExpires field (the date when the access by the link ends) is removed. |
 
 ---
 
@@ -1820,15 +2174,17 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: a690257860fe456aae4c852d41c12378" https://cloud.stimulsoft.com/1/items/d6f94af9dbb945499349f2a36a3741dd/share
+```
 
 **Returns**:
 
-JSON-object containing the field with the description of the parameters of public access element. ResultShareLevel describes the level of public access (Private and Public). ResultShareExpires contains the expiration date of public access (can be omitted). ResultUrl contains a link for public access. The success of the command execution is checked against the content of the field ResultSuccess.
+JSON-object containing the field with the description of the parameters of public access element. ResultShareLevel describes the level of public access (Private, Team, Registered or Public). ResultShareExpires contains the expiration date of public access (can be omitted). ResultUrl contains a link for public access. The success of the command execution is checked against the content of the field ResultSuccess.
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemGetShareInfo",
@@ -1860,11 +2216,11 @@ PUT
 
 **Parameters**:
 
-A custom header x-sti-SessionKey contains the session key of the current user. The itemkey parameter in the URI is the key of item and indicates the item whose data of the parameters of public access you want to change. In POST-data must specify the JSON-object, which describing the changes in sharing:
+A custom header x-sti-SessionKey contains the session key of the current user. The itemkey parameter in the URI is the key of item and indicates the item whose data of the parameters of public access you want to change. In POST-data must specify the JSON-object, which describing the changes in sharing: the ShareLevel field is Private, Team, Registered or Public, the optional ShareExpires field is the date when the access by the link ends; without it, the link does not expire:
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'ShareLevel': 'Public'
@@ -1874,7 +2230,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X PUT -H "x-sti-SessionKey: a690257860fe456aae4c852d41c12378" -d "{'ShareLevel':'Public'}" https://cloud.stimulsoft.com/1/items/d6f94af9dbb945499349f2a36a3741dd/share
+```
 
 **Returns**:
 
@@ -1882,7 +2240,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemSetShareInfo",
@@ -1899,7 +2257,7 @@ Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud
 
 **Description**:
 
-Resetting access parameters of specified item in the cloud of the logged-in user to default. These are ShareLevel, established in Private (no public access), ShareMode set in Download, as well as the absence of ShareExpires (period of validity of link of public access).
+Resetting access parameters of specified item in the cloud of the logged-in user to default. The ShareLevel field is set to Private (no access by the link), and the ShareExpires field (the date when the access by the link ends) is removed.
 
 **Url Structure**:
 
@@ -1915,7 +2273,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X DELETE -H "x-sti-SessionKey: a690257860fe456aae4c852d41c12378" https://cloud.stimulsoft.com/1/items/d6f94af9dbb945499349f2a36a3741dd/share
+```
 
 **Returns**:
 
@@ -1923,7 +2283,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemSetShareInfo",
@@ -1972,7 +2332,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. C
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" https://cloud.stimulsoft.com/1/reporttemplates
+```
 
 **Returns**:
 
@@ -1980,7 +2342,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemFetchAll",
@@ -2025,7 +2387,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" https://cloud.stimulsoft.com/1/reporttemplates/83a5f6d43351499fa9a2d40822f5772b
+```
 
 **Returns**:
 
@@ -2033,7 +2397,7 @@ The JSON object containing the field ResultItem, which is the required report te
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemGet",
@@ -2082,7 +2446,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'ReportTemplateItem',
@@ -2094,7 +2458,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 
 **CURL example**:
 
+```bash
 curl -X POST -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" -d "{'Ident': 'ReportTemplateItem', 'Name': 'NewReportTemplate', 'Description': 'This is a new report template'}" https://cloud.stimulsoft.com/1/reporttemplates
+```
 
 **Returns**:
 
@@ -2102,7 +2468,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemSave",
@@ -2135,7 +2501,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X DELETE -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" -H "x-sti-AllowMoveToRecycleBin: false" https://cloud.stimulsoft.com/1/schedulers/0a8b68eb3e334fb798a8a4db3a9ee109
+```bash
+curl -X DELETE -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" -H "x-sti-AllowMoveToRecycleBin: false" https://cloud.stimulsoft.com/1/reporttemplates/0a8b68eb3e334fb798a8a4db3a9ee109
+```
 
 **Returns**:
 
@@ -2143,7 +2511,7 @@ The success of the command execution is checked by the content of the field Resu
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemDelete",
@@ -2165,7 +2533,7 @@ Creating a new copy of the report template in a cloud of the logged-in user.
 
 **Url Structure**:
 
-https://cloud.stimulsoft.com/1/reporttemplates
+https://cloud.stimulsoft.com/1/reporttemplates/reporttemplatekey/duplicate
 
 **Method**:
 
@@ -2177,7 +2545,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 3fd143cd876048a188a6a3d69da0f535" -d "" http://cloud.stimulsoft.com/1/reporttemplates/7e4e950c0eb54241995efe1b48fedb6e/duplicate
+```bash
+curl -X POST -H "x-sti-SessionKey: 3fd143cd876048a188a6a3d69da0f535" -d "" https://cloud.stimulsoft.com/1/reporttemplates/7e4e950c0eb54241995efe1b48fedb6e/duplicate
+```
 
 **Returns**:
 
@@ -2185,7 +2555,7 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "CommandListRun",
@@ -2234,6 +2604,10 @@ The JSON object containing the field ResultSuccess which indicates that the comm
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/index.md
 
+> **Information**
+>
+> In Stimulsoft Cloud, a report runs only with a key of the REST API: send the requests of this section with the Authorization: Bearer header of a key with the files:write and reporttemplates:write scopes instead of the x-sti-SessionKey header, see [API Keys](../API_Keys/index.md). With the session key of the login, the run of a report (PUT https://cloud.stimulsoft.com/1/reporttemplates/&lt;reporttemplatekey&gt;/run) gets ResultSuccess false and the AccessDenied notice in ResultNotice.
+
 ExportSet-object contain information about settings for data exporting to more files formats. Each of these formats supports unique features, so different types of files there are different sets of settings.
 
 Full description of the options can be found in the documentation here [https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/](https://docs.stimulsoft.com/Stimulsoft.Reports.Dashboards.Programming.Manual/Engine/Exports/)
@@ -2269,6 +2643,10 @@ PageRange describes the pages of the report, which need to be processed. There a
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/PDF.md
 
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
+
 There are two stages in the export of a report template:
 
 * [A file item is created for a future report](#createdestinationfileitem);
@@ -2291,7 +2669,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -2304,7 +2682,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'PDF','Description':'This is a sample export to PDF', 'FileType': 'Pdf' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'PDF','Description':'This is a sample export to PDF', 'FileType': 'Pdf' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -2312,7 +2692,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -2370,14 +2750,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'ExportToPDF',
     'ExportSet': {
         'Ident': 'Pdf',
         'PageRange': {},
-        'EmbeddedFonts': 'false'
+        'EmbeddedFonts': 'false',
         'DitheringType': 'None',
         'PdfACompliance': 'true'
         ...
@@ -2388,7 +2768,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.pdf', 'ExportSet':{ 'Ident':'Pdf', 'PageRange':{ },'EmbeddedFonts':false,'DitheringType':'None','PdfACompliance':true } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.pdf', 'ExportSet':{ 'Ident':'Pdf', 'PageRange':{ },'EmbeddedFonts':false,'DitheringType':'None','PdfACompliance':true } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -2396,7 +2778,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -2416,6 +2798,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # XPS
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/XPS.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -2439,7 +2825,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -2452,7 +2838,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'XPS','Description':'This is a sample export to XPS', 'FileType': 'Xps' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'XPS','Description':'This is a sample export to XPS', 'FileType': 'Xps' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -2460,7 +2848,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -2518,14 +2906,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'XPS',
     'ExportSet': {
         'Ident': 'Xps',
         'PageRange': {},
-        'ImageQuality': '75'
+        'ImageQuality': '0.75',
         'ImageResolution': '200'
         ...
     }
@@ -2535,7 +2923,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'XPS', 'ExportSet':{ 'Ident':'Xps', 'PageRange': {}, 'ImageQuality':'75', 'ImageResolution': '200' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'XPS', 'ExportSet':{ 'Ident':'Xps', 'PageRange': {}, 'ImageQuality':'0.75', 'ImageResolution': '200' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -2543,7 +2933,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -2563,6 +2953,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Power Point
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Power_Point.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -2586,7 +2980,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -2599,7 +2993,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Power Point','Description':'This is a sample export to Power Point', 'FileType': 'PowerPoint' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Power Point','Description':'This is a sample export to Power Point', 'FileType': 'PowerPoint' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -2607,7 +3003,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -2665,14 +3061,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'Power Point',
     'ExportSet': {
         'Ident': 'PowerPoint',
         'PageRange': {},
-        'ImageQuality': '75'
+        'ImageQuality': '0.75',
         'ImageResolution': '200'
         ...
     }
@@ -2682,7 +3078,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Power Point', 'ExportSet':{ 'Ident':'PowerPoint', 'PageRange': {}, 'ImageQuality':'75', 'ImageResolution': '200' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Power Point', 'ExportSet':{ 'Ident':'PowerPoint', 'PageRange': {}, 'ImageQuality':'0.75', 'ImageResolution': '200' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -2690,7 +3088,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -2710,6 +3108,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # HTML
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/HTML.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -2733,7 +3135,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -2746,7 +3148,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'HTML','Description':'This is a sample export to HTML', 'FileType': 'Html' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'HTML','Description':'This is a sample export to HTML', 'FileType': 'Html' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -2754,7 +3158,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -2812,7 +3216,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'HTML',
@@ -2820,7 +3224,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
         'Ident': 'Html',
         'PageRange': {},
         'HtmlType': 'Html5',
-        'ImageQuality': '75'
+        'ImageQuality': '0.75',
         'ImageResolution': '200'
         ...
     }
@@ -2830,7 +3234,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'HTML', 'ExportSet':{ 'Ident':'Html', 'PageRange': {}, 'HtmlType': 'Html5', 'ImageQuality':'75', 'ImageResolution': '200' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'HTML', 'ExportSet':{ 'Ident':'Html', 'PageRange': {}, 'HtmlType': 'Html5', 'ImageQuality':'0.75', 'ImageResolution': '200' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -2838,7 +3244,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -2858,6 +3264,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Text
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Text.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -2881,7 +3291,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -2894,7 +3304,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Text','Description':'This is a sample export to Text', 'FileType': 'Text' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Text','Description':'This is a sample export to Text', 'FileType': 'Text' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -2902,7 +3314,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -2960,15 +3372,15 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'Text',
     'ExportSet': {
         'Ident': 'Text',
         'PageRange': {},
-        'Encoding': 'UTF8'
-        'KillSoaceLines': 'false',
+        'Encoding': 'UTF8',
+        'KillSpaceLines': 'false',
         'PutFeedPageCode': 'false'
         ...
     }
@@ -2978,7 +3390,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Text', 'ExportSet':{ 'Ident':'Text', 'PageRange': {}, 'Encoding': 'UTF8', 'KillSpaceLines':'false', 'PutFeedPageCode': 'false' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Text', 'ExportSet':{ 'Ident':'Text', 'PageRange': {}, 'Encoding': 'UTF8', 'KillSpaceLines':'false', 'PutFeedPageCode': 'false' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -2986,7 +3400,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3006,6 +3420,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Rich Text
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/RichText.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3029,7 +3447,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3042,7 +3460,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Rich Text','Description':'This is a sample export to RTF', 'FileType': 'RichText' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Rich Text','Description':'This is a sample export to RTF', 'FileType': 'RichText' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3050,7 +3470,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3108,15 +3528,15 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'Rich Text',
     'ExportSet': {
         'Ident': 'RichText',
         'PageRange': {},
-        'ExportMode': 'Frame'
-        'ImageResolution': 'None',
+        'ExportMode': 'Frame',
+        'ImageResolution': '100',
         'UsePageHeadersAndFooters': 'false'
         ...
     }
@@ -3126,7 +3546,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Rich Text', 'ExportSet':{ 'Ident':'RichText', 'PageRange': {}, 'ExportMode': 'Frame', 'ImageResolution':'200', 'UsePageHeadersAndFooters': 'false' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Rich Text', 'ExportSet':{ 'Ident':'RichText', 'PageRange': {}, 'ExportMode': 'Frame', 'ImageResolution':'200', 'UsePageHeadersAndFooters': 'false' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -3134,7 +3556,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3154,6 +3576,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Word
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Word.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3177,7 +3603,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3190,7 +3616,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Word','Description':'This is a sample export to Word', 'FileType': 'Word' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Word','Description':'This is a sample export to Word', 'FileType': 'Word' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3198,7 +3626,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3256,14 +3684,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'Word',
     'ExportSet': {
         'Ident': 'Word',
         'PageRange': {},
-        'ImageQuality': '75'
+        'ImageQuality': '0.75',
         'ImageResolution': '200',
         'RemoveEmptySpaceAtBottom': 'false'
         ...
@@ -3274,7 +3702,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Word', 'ExportSet':{ 'Ident':'Word', 'PageRange': {}, 'ImageQuality': '100', 'ImageResolution':'200', 'RemoveEmptySpaceAtBottom': 'false' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Word', 'ExportSet':{ 'Ident':'Word', 'PageRange': {}, 'ImageQuality': '0.75', 'ImageResolution':'200', 'RemoveEmptySpaceAtBottom': 'false' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -3282,7 +3712,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3302,6 +3732,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Open Document Writer
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/OpenDocumentWriter.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3325,7 +3759,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3338,7 +3772,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'ODW','Description':'This is a sample export to Open Document Writer', 'FileType': 'OpenDocumentWriter' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'ODW','Description':'This is a sample export to Open Document Writer', 'FileType': 'OpenDocumentWriter' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3346,7 +3782,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3404,14 +3840,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'ODW',
     'ExportSet': {
         'Ident': 'OpenDocumentWriter',
         'PageRange': {},
-        'ImageQuality': '75'
+        'ImageQuality': '0.75',
         'ImageResolution': '200',
         'RemoveEmptySpaceAtBottom': 'false'
         ...
@@ -3422,7 +3858,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'OpenDocumentWriter', 'ExportSet':{ 'Ident':'OpenDocumentWriter', 'PageRange': {}, 'ImageQuality': '100', 'ImageResolution':'200', 'RemoveEmptySpaceAtBottom': 'false' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'OpenDocumentWriter', 'ExportSet':{ 'Ident':'OpenDocumentWriter', 'PageRange': {}, 'ImageQuality': '0.75', 'ImageResolution':'200', 'RemoveEmptySpaceAtBottom': 'false' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -3430,7 +3868,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3450,6 +3888,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Excel
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Excel.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3473,7 +3915,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3486,7 +3928,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Excel','Description':'This is a sample export to Excel', 'FileType': 'Pdf' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Excel','Description':'This is a sample export to Excel', 'FileType': 'Excel' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3494,7 +3938,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3552,13 +3996,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'ExportReport.xlsx',
     'ExportSet': {
-        'Ident': 'Excel2007',
-        'ImageQuality': '75'
+        'Ident': 'Excel',
+        'ExcelType': 'Excel2007',
+        'ImageQuality': '0.75'
         ...
     }
 }
@@ -3567,7 +4012,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: 7cc93e33645f4e05975e3a468229c00f" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.xlsx', 'ExportSet':{ 'Ident':'Excel2007', 'ImageQuality':'75' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: 7cc93e33645f4e05975e3a468229c00f" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.xlsx', 'ExportSet':{ 'Ident':'Excel', 'ExcelType':'Excel2007', 'ImageQuality':'0.75' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -3575,7 +4022,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3595,6 +4042,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Open Document Calc
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/OpenDocumentCalc.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3618,7 +4069,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3631,7 +4082,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'ODC','Description':'This is a sample export to Open Document Calc', 'FileType': 'OpenDocumentCalc' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'ODC','Description':'This is a sample export to Open Document Calc', 'FileType': 'OpenDocumentCalc' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3639,7 +4092,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3697,14 +4150,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'ODC',
     'ExportSet': {
         'Ident': 'OpenDocumentCalc',
         'PageRange': {},
-        'ImageQuality': '100'
+        'ImageQuality': '1',
         'ImageResolution': '200'
         ...
     }
@@ -3714,7 +4167,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Open Document Calc', 'ExportSet':{ 'Ident':'OpenDocumentCalc', 'PageRange': {}, 'ImageQuality': '100', 'ImageResolution':'200' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Open Document Calc', 'ExportSet':{ 'Ident':'OpenDocumentCalc', 'PageRange': {}, 'ImageQuality': '1', 'ImageResolution':'200' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -3722,7 +4177,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3742,6 +4197,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Data
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Data.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3765,7 +4224,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3778,7 +4237,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Data','Description':'This is a sample export to Data (CSV)', 'FileType': 'Data' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Data','Description':'This is a sample export to Data (CSV)', 'FileType': 'Data' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3786,7 +4247,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3844,14 +4305,14 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'FileItem',
     'ExportSet': {
-        'Ident': 'Pdf',
+        'Ident': 'Data',
         'PageRange': {},
-        'DataType': 'Csv'
+        'DataType': 'Csv',
         'DataExportMode': 'DataAndHeadersFooters'
         ...
     }
@@ -3861,7 +4322,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Data', 'ExportSet':{ 'Ident':'Data', 'PageRange': {}, 'DataType': 'Csv', 'DataExportMode': 'DataAndHeadersFooters' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Data', 'ExportSet':{ 'Ident':'Data', 'PageRange': {}, 'DataType': 'Csv', 'DataExportMode': 'DataAndHeadersFooters' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -3869,7 +4332,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -3889,6 +4352,10 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 # Image
 
 Source: https://docs.stimulsoft.com/Stimulsoft.Cloud.API.Manual/Stimulsoft_Cloud/REST_API/Export/Image.md
+
+> **Information**
+>
+> In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
 
 There are two stages in the export of a report template:
 
@@ -3912,7 +4379,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **POST-data in the JSON-object**
 
-```
+```json
 ...
 {
     'Ident': 'FileItem',
@@ -3925,7 +4392,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Image','Description':'This is a sample export to image', 'FileType': 'Image' }" http://cloud.stimulsoft.com/1/files
+```bash
+curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Image','Description':'This is a sample export to image', 'FileType': 'Image' }" https://cloud.stimulsoft.com/1/files
+```
 
 **Returns**:
 
@@ -3933,7 +4402,7 @@ The JSON object containing the field ResultSessionKey, which is a list of member
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -3991,7 +4460,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **PUT-data in the JSON-object**
 
-```
+```json
 ...
 {
     'FileItemName': 'Image',
@@ -4007,7 +4476,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 
 **CURL example**:
 
-curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Image', 'ExportSet':{ 'Ident':'Image', 'ImageType':'Png', 'ImageResolution': '200' } }" http://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```bash
+curl -X PUT -H "x-sti-SessionKey: ea46a3c2c2084439832ea4518d8a5af2" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'Image', 'ExportSet':{ 'Ident':'Image', 'ImageType':'Png', 'ImageResolution': '200' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+```
 
 **Returns**:
 
@@ -4015,7 +4486,7 @@ The JSON object contains the field "ResultTaskKey," which holds the key of the e
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "ReportRun",
@@ -4054,7 +4525,9 @@ A custom header x-sti-SessionKey contains the session key of the current user.
 
 **CURL example**:
 
-curl -X GET -H "x-sti-SessionKey: 22ed00099bd24fffacf9d5ad2344f457" http://cloud.stimulsoft.com/1/files/a8dde8679ecb43cbbba190786a2b44f3
+```bash
+curl -X GET -H "x-sti-SessionKey: 22ed00099bd24fffacf9d5ad2344f457" https://cloud.stimulsoft.com/1/files/a8dde8679ecb43cbbba190786a2b44f3
+```
 
 **Returns**:
 
@@ -4062,7 +4535,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
   "Ident": "CommandListRun",
@@ -4113,7 +4586,7 @@ Getting the status of a task that is running in the background.
 
 **Url Structure**:
 
-http://cloud.stimulsoft.com/1/task/{taskKey}
+https://cloud.stimulsoft.com/1/task/{taskKey}
 
 **Method**:
 
@@ -4125,7 +4598,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. T
 
 **CURL example**:
 
-curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" http://reports.stimulsoft.com/1/task/{taskKey}
+```bash
+curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" https://cloud.stimulsoft.com/1/task/{taskKey}
+```
 
 **Returns**:
 
@@ -4133,7 +4608,7 @@ The JSON object containing the collection ResultStatus, which contains a list of
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "TaskStatus",

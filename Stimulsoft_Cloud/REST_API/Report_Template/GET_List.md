@@ -22,7 +22,9 @@ A custom header x-sti-SessionKey contains the session key of the current user. C
 
 **CURL example**:
 
+```bash
 curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" https://cloud.stimulsoft.com/1/reporttemplates
+```
 
 
 **Returns**:
@@ -32,7 +34,7 @@ The JSON object containing the collection ResultItems, which contains a list of 
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "ItemFetchAll",

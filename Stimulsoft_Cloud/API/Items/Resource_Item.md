@@ -1,85 +1,85 @@
 # Resource Item
 
-Some element types (**StiFileItem**, **StiReportSnapshotItem**, **StiReportTemplateItem**) include resources. Using the methods **UploadFromFile()**, **UploadFromFileAsync()**, **UploadFromArray()**, **UploadFromArrayAsync()**, **DownloadToFile()**, **DownloadToFileAsync()**, **DownloadToArray()**, **DownloadToArrayAsync()**. You can manipulate the data contained in these resources. For example, creating a file on the cloud with the loading data into it looks like this:
+Some item types (**StiFileItem**, **StiReportSnapshotItem**, **StiReportTemplateItem**) hold content. Upload it with the **UploadFromFile()**, **UploadFromArray()**, **UploadFromStream()** methods and download it with the **DownloadToFile()**, **DownloadToArray()**, **DownloadToStream()** methods; each of them has an asynchronous version. Save a new item before you upload its content. For example, a file is created in the cloud and filled with data like this:
 
 
 **.NET API**
 
-```
+```csharp
 ...
 public void CreateNewFile()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var content = File.ReadAllBytes(@"C:\testfile.xml");
-
-    var newFile = connection.Items.Root.NewFile("TestFile.xml");
+    var newFile = connection.Items.Root.NewFile("TestFile.xml", StiFileType.Xml);
     newFile.Save();
-
     newFile.UploadFromArray(content);
 }
 ...
 ```
 
-Asynchronous method:
+
+An asynchronous method that creates a report template and uploads a report file to it:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void CreateNewTemplateAsync()
+public async Task CreateNewTemplateAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     var newTemplate = connection.Items.Root.NewReportTemplate("Master-Detail");
     await newTemplate.SaveAsync();
-
     await newTemplate.UploadFromFileAsync(@"C:\master-detail.mrt");
 }
 ...
 ```
 
-Loading item from the server and saving it to a file on the local computer as follows:
+
+Downloading an item from the server to a file on the local computer:
 
 
 **.NET API**
 
-```
+```csharp
 ...
 public void DownloadFile()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
-    var newFile = connection.Items.GetByKey("FileItemKey");
-    if (newFile is StiFileItem)
+    var fileItem = connection.Items.GetByKey("FileItemKey") as StiFileItem;
+    if (fileItem != null)
     {
-        var data = (newFile as StiFileItem).DownloadToArray();
-        File.WriteAllBytes(@"c:\newfile", data);
+        var data = fileItem.DownloadToArray();
+        File.WriteAllBytes(@"C:\newfile.xml", data);
     }
 }
 ...
 ```
+
 
 Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void DownloadFileAsync()
+public async Task DownloadFileAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
-    var report = await connection.Items.GetByKeyAsync("ReportTemplateItemKey");
-    if (report is StiReportTemplateItem)
+    var report = await connection.Items.GetByKeyAsync("ReportTemplateItemKey") as StiReportTemplateItem;
+    if (report != null)
     {
-        await (report as StiReportTemplateItem).DownloadToFileAsync(@"C:\Master-Detail.mrt");
+        await report.DownloadToFileAsync(@"C:\Master-Detail.mrt");
     }
 }
 ...

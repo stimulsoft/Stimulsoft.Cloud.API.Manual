@@ -1,6 +1,6 @@
 # Stimulsoft Cloud
 
-This documentation part contains instructions to access the functions of Stimulsoft Cloud. **Stimulsoft Cloud** is is a cloud-based service for creating, storing, and then deploying reports in your applications. Stimulsoft Cloud works in a web browser and does not require installation on your computer:
+This documentation part contains instructions to access the functions of Stimulsoft Cloud. **Stimulsoft Cloud** is a cloud-based service for creating, storing, and then deploying reports in your applications. Stimulsoft Cloud works in a web browser and does not require installation on your computer:
 
 
 * [.NET API](API/index.md) provides quick and easy access to the main functions of the system and automates user actions of Stimulsoft Cloud in your application.
@@ -10,6 +10,6 @@ This documentation part contains instructions to access the functions of Stimuls
 
 > **Information**
 >
-> **Stimulsoft Cloud** uses the Stimulsoft API library. You can download the package on the [project page](https://www.nuget.org/packages/Stimulsoft.Reports.Server.Connect.API) or install it directly from the NuGet package console:
+> **Stimulsoft Cloud** .NET API is the **Stimulsoft.Connect.API** package. You can download it on the [project page](https://www.nuget.org/packages/Stimulsoft.Connect.API) or install it from the NuGet package console:
 >
-> PM> Install-PackageStimulsoft_Reports.Server_Connect_API
+> PM> Install-Package Stimulsoft.Connect.API

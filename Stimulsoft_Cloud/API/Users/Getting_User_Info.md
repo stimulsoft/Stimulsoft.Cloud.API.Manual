@@ -1,16 +1,16 @@
 # Getting User Info
 
-In order to obtain information about the user, use the methods **GetByName()** or **GetByKey()** that return a **StiUser** object. This object contains full information about the user (key of user role, workspace and root folder, OAuth identifier and type of authorization method, first name, last name, user name (email), avatar image, some flags (enabled, activated) and time when this user was created, last modified and last logged). Before calling the method **GetByName()** or **GetByKey()** you must log in as a user whose rights are allowed to have access to the necessary information.
+To get information about a user, use the **GetByName()** or **GetByKey()** method (**GetByNameAsync()**, **GetByKeyAsync()**), which returns a **StiUser** object. This object contains full information about the user: the keys of the user role, workspace and root folder, the OAuth identifier and the type of authorization, the first name, the last name, the user name (email), the avatar image, the flags (enabled, activated) and the time when the user was created, last modified and last logged in. The **Current** property of **connection.Accounts.Users** returns the current user. Before calling these methods, log in as a user who has access to the information:
 
 
 **.NET API**
 
-```
+```csharp
 ...
 public void GetUserInfo()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    connection.Accounts.Users.Login();
+    var connection = new StiCloudConnection();
+    connection.Accounts.Users.Login("UserName@example.com", "Password");
 
     var userJohn = connection.Accounts.Users.GetByName("John@example.com");
     var johnLastName = userJohn.LastName;
@@ -19,24 +19,25 @@ public void GetUserInfo()
     var userScott = connection.Accounts.Users.GetByKey("ScottKey");
     var scottLastName = userScott.LastName;
     var scottLogin = userScott.LastLogin;
-    
+
     var currentUser = connection.Accounts.Users.Current;
     var currentName = currentUser.UserName;
 }
 ...
 ```
 
-Or asynchronous method:
+
+Asynchronous method:
 
 
 **.NET API**
 
-```
+```csharp
 ...
-public async void GetUserInfoAsync()
+public async Task GetUserInfoAsync()
 {
-    var connection = new StiCloudConnection("UserName@example.com", "Password");
-    await connection.Accounts.Users.LoginAsync();
+    var connection = new StiCloudConnection();
+    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
 
     var userJohn = await connection.Accounts.Users.GetByNameAsync("John@example.com");
     var johnLastName = userJohn.LastName;
@@ -45,7 +46,7 @@ public async void GetUserInfoAsync()
     var userScott = await connection.Accounts.Users.GetByKeyAsync("ScottKey");
     var scottLastName = userScott.LastName;
     var scottLogin = userScott.LastLogin;
-    
+
     var currentUser = connection.Accounts.Users.Current;
     var currentName = currentUser.UserName;
 }

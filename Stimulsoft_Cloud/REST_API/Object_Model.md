@@ -27,7 +27,7 @@ Error example:
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserFetchAll",
@@ -46,7 +46,7 @@ Another error example:
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserSave",
@@ -63,7 +63,7 @@ Example of successful command execution, not returning data:
 
 **Sample JSON response**
 
-```
+```json
 ...
 {
     "Ident": "UserLogout",
