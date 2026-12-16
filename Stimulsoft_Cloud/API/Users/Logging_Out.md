@@ -1,6 +1,6 @@
 # Logging Out
 
-When the work is done, log out with the **Logout()** method (**LogoutAsync()**):
+When the work is done, log out with the `Logout()` method (`LogoutAsync()`):
 
 
 **.NET API**
@@ -19,8 +19,7 @@ public void Logout()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

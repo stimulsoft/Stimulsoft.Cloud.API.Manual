@@ -1,27 +1,23 @@
 # POST Create
 
-**Description**:
-
+### Description:
 
 Creating a new key of the REST API for the logged-in user.
 
 
-**Url Structure**:
+### Url Structure:
+
+`https://cloud.stimulsoft.com/1/apikeys`
 
 
-https://cloud.stimulsoft.com/1/apikeys
+### Method:
+
+`POST`
 
 
-**Method**:
+### Parameters:
 
-
-POST
-
-
-**Parameters**:
-
-
-A custom header x-sti-SessionKey contains the session key of the current user. In POST-data must specify the JSON-object describing the new key: Name is the name of the key, up to 100 characters; Scopes is the list of the scopes separated by commas, or * for all of them; ExpiresDays is the number of days the key works, from 1 to 365, 30 by default. To create a key without an expiration date, set NoExpiration to true instead of ExpiresDays.
+A custom header `x-sti-SessionKey` contains the session key of the current user. In POST-data must specify the JSON-object describing the new key: Name is the name of the key, up to 100 characters; Scopes is the list of the scopes separated by commas, or * for all of them; `ExpiresDays` is the number of days the key works, from 1 to 365, 30 by default. To create a key without an expiration date, set `NoExpiration` to `true` instead of `ExpiresDays`.
 
 
 **POST-data in the JSON-object**
@@ -36,19 +32,16 @@ A custom header x-sti-SessionKey contains the session key of the current user. I
 ...
 ```
 
-
-**CURL example**:
-
+### CURL example:
 
 ```bash
 curl -X POST -H "x-sti-SessionKey: 1716cdf3dd2b480580824798a03f030d" -d "{ 'Name': 'Export', 'Scopes': 'files:write,reporttemplates:write', 'ExpiresDays': 90 }" https://cloud.stimulsoft.com/1/apikeys
 ```
 
 
-**Returns**:
+### Returns:
 
-
-The JSON object containing the field ResultSecret with the key itself and the field ResultApiKey with its description: Key is the identifier of the key for the DELETE request, Hint is the last characters of the key, Scopes, Created and Expires. The key is shown only in this answer, and the server keeps only its hash: save the key right away. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field `ResultSecret` with the key itself and the field `ResultApiKey` with its description: Key is the identifier of the key for the `DELETE` request, Hint is the last characters of the key, Scopes, Created and Expires. The key is shown only in this answer, and the server keeps only its hash: save the key right away. The success of the command execution is checked by the content of the field `ResultSuccess`.
 
 
 **Sample JSON response**

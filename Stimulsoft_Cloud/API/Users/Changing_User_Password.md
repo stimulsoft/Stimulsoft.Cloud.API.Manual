@@ -1,6 +1,6 @@
 # Changing User Password
 
-Passwords are stored in the system as hashes, and the **StiUser** object does not return them. To change a password, use the **ChangePassword()** method (**ChangePasswordAsync()**) with the current password and the new one:
+Passwords are stored in the system as hashes, and the `StiUser` object does not return them. To change a password, use the `ChangePassword()` method (`ChangePasswordAsync()`) with the current password and the new one:
 
 
 **.NET API**
@@ -18,8 +18,7 @@ public void ChangeUserPassword()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

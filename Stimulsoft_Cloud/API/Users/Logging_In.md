@@ -1,6 +1,6 @@
 # Logging In
 
-To log in, call the **Login()** method (**LoginAsync()**) with the user name and the password:
+To log in, call the `Login()` method (`LoginAsync()`) with the user name and the password:
 
 
 **.NET API**
@@ -15,8 +15,7 @@ public void LogIn()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**
@@ -31,8 +30,7 @@ public async Task LogInAsync()
 ...
 ```
 
-
-The constructor of **StiCloudConnection** with a user name and a password logs in at once, so this line does the same as the examples above:
+The constructor of `StiCloudConnection` with a user name and a password logs in at once, so this line does the same as the examples above:
 
 
 **.NET API**
@@ -43,5 +41,4 @@ var connection = new StiCloudConnection("UserName@example.com", "Password");
 ...
 ```
 
-
-The **Login()** method returns a **StiLoginResult** object with the key of the session (**SessionKey**), the key of the user (**UserKey**) and the key of the workspace (**WorkspaceKey**).
+The `Login()` method returns a `StiLoginResult` object with the key of the session (`SessionKey`), the key of the user (`UserKey`) and the key of the workspace (`WorkspaceKey`).

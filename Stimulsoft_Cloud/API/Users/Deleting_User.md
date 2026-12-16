@@ -1,6 +1,6 @@
 # Deleting User
 
-To delete a user, call the **Delete()** method (**DeleteAsync()**) of the **StiUser** object or one of the **DeleteByKey()**, **DeleteByName()** methods (**DeleteByKeyAsync()**, **DeleteByNameAsync()**) of **connection.Accounts.Users**:
+To delete a user, call the `Delete()` method (`DeleteAsync()`) of the `StiUser` object or one of the `DeleteByKey()`, `DeleteByName()` methods (`DeleteByKeyAsync()`, `DeleteByNameAsync()`) of `connection.Accounts.Users`:
 
 
 **.NET API**
@@ -23,8 +23,7 @@ public void DeleteUser()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**
@@ -43,5 +42,4 @@ public async Task DeleteUserAsync()
 ...
 ```
 
-
-A deleted user is moved to the recycle bin and can be restored with the **RestoreByKey()** method (**RestoreByKeyAsync()**). To delete a user permanently, pass **false** as the second parameter of **DeleteByKey()** or **DeleteByName()**.
+A deleted user is moved to the recycle bin and can be restored with the `RestoreByKey()` method (`RestoreByKeyAsync()`). To delete a user permanently, pass `false` as the second parameter of `DeleteByKey()` or `DeleteByName()`.

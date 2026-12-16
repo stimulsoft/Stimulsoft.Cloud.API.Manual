@@ -1,6 +1,6 @@
 # Getting List of Users
 
-To find or process the users of the system, get the list of all **StiUser** objects that the current user can access with the **FetchAll()** method (**FetchAllAsync()**):
+To find or process the users of the system, get the list of all `StiUser` objects that the current user can access with the `FetchAll()` method (`FetchAllAsync()`):
 
 
 **.NET API**
@@ -20,8 +20,7 @@ public void ProcessUsersInfo()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

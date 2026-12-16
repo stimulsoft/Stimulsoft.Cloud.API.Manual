@@ -1,6 +1,6 @@
 # Deleting Item
 
-To delete an item, call its **Delete()** method (**DeleteAsync()**). By default, the item is moved to the recycle bin; pass **false** as the first parameter to delete it permanently. Pass **true** as the second parameter to skip the items that cannot be deleted:
+To delete an item, call its `Delete()` method (`DeleteAsync()`). By default, the item is moved to the recycle bin; pass `false` as the first parameter to delete it permanently. Pass `true` as the second parameter to skip the items that cannot be deleted:
 
 
 **.NET API**
@@ -22,8 +22,7 @@ public void DeleteItem()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

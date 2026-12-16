@@ -1,6 +1,6 @@
 # Getting Item
 
-To get an existing item, you need its key. Pass it to the **GetByKey()** method (**GetByKeyAsync()**) of **connection.Items**; the method returns **null** if there is no such item:
+To get an existing item, you need its key. Pass it to the `GetByKey()` method (`GetByKeyAsync()`) of `connection.Items`; the method returns `null` if there is no such item:
 
 
 **.NET API**
@@ -22,8 +22,7 @@ public void GetReportTemplateItem()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

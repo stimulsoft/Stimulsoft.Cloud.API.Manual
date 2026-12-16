@@ -1,35 +1,35 @@
 # Track Task Status
 
-**Description**:
+### Description:
 
 Getting the status of a task that is running in the background.
 
 
-**Url Structure**:
+### Url Structure:
 
-https://cloud.stimulsoft.com/1/task/{taskKey}
-
-
-**Method**:
-
-GET
+`https://cloud.stimulsoft.com/1/task/{taskKey}`
 
 
-**Parameters**:
+### Method:
 
-Send the API key in the Authorization header using the Bearer scheme. The URL contains the task key for tracking its status.
+`GET`
 
 
-**CURL example**:
+### Parameters:
+
+Send the API key in the `Authorization` header using the `Bearer` scheme. The URL contains the task key for tracking its status.
+
+
+### CURL example:
 
 ```bash
 curl -X GET -H "Authorization: Bearer YOUR_API_KEY" https://cloud.stimulsoft.com/1/task/{taskKey}
 ```
 
 
-**Returns**:
+### Returns:
 
-The JSON object containing the collection ResultStatus, which contains a list of the task information. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the collection `ResultStatus`, which contains a list of the task information. The success of the command execution is checked by the content of the field `ResultSuccess`.
 
 
 **Sample JSON response**

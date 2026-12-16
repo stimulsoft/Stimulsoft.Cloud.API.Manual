@@ -1,41 +1,35 @@
 # GET List
 
-**Description**:
-
+### Description:
 
 Getting a list of the keys of the REST API of the logged-in user.
 
 
-**Url Structure**:
+### Url Structure:
+
+`https://cloud.stimulsoft.com/1/apikeys`
 
 
-https://cloud.stimulsoft.com/1/apikeys
+### Method:
+
+`GET`
 
 
-**Method**:
+### Parameters:
+
+A custom header `x-sti-SessionKey` contains the session key of the current user.
 
 
-GET
-
-
-**Parameters**:
-
-
-A custom header x-sti-SessionKey contains the session key of the current user.
-
-
-**CURL example**:
-
+### CURL example:
 
 ```bash
 curl -X GET -H "x-sti-SessionKey: 1716cdf3dd2b480580824798a03f030d" https://cloud.stimulsoft.com/1/apikeys
 ```
 
 
-**Returns**:
+### Returns:
 
-
-The JSON object containing the field ResultApiKeys with the list of the keys: the identifier (Key), the name, the last characters of the key (Hint), the scopes, the time of creation, the time of expiration and the time of the last use (LastUsed). The keys themselves are not returned. The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field `ResultApiKeys` with the list of the keys: the identifier (Key), the name, the last characters of the key (Hint), the scopes, the time of creation, the time of expiration and the time of the last use (LastUsed). The keys themselves are not returned. The success of the command execution is checked by the content of the field `ResultSuccess`.
 
 
 **Sample JSON response**

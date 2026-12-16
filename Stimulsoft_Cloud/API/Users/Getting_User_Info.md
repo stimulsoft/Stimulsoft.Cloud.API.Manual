@@ -1,6 +1,6 @@
 # Getting User Info
 
-To get information about a user, use the **GetByName()** or **GetByKey()** method (**GetByNameAsync()**, **GetByKeyAsync()**), which returns a **StiUser** object. This object contains full information about the user: the keys of the user role, workspace and root folder, the OAuth identifier and the type of authorization, the first name, the last name, the user name (email), the avatar image, the flags (enabled, activated) and the time when the user was created, last modified and last logged in. The **Current** property of **connection.Accounts.Users** returns the current user. Before calling these methods, log in as a user who has access to the information:
+To get information about a user, use the `GetByName()` or `GetByKey()` method (`GetByNameAsync()`, `GetByKeyAsync()`), which returns a `StiUser` object. This object contains full information about the user: the keys of the user role, workspace and root folder, the OAuth identifier and the type of authorization, the first name, the last name, the user name (email), the avatar image, the flags (enabled, activated) and the time when the user was created, last modified and last logged in. The `Current` property of `connection.Accounts.Users` returns the current user. Before calling these methods, log in as a user who has access to the information:
 
 
 **.NET API**
@@ -26,8 +26,7 @@ public void GetUserInfo()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

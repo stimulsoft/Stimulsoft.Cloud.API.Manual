@@ -1,18 +1,21 @@
 # Sharing Items
 
-Report templates, report snapshots and files can be shared: a shared item opens by a link outside the client application. To share an item, call the **SetShare()** method (**SetShareAsync()**) of a **StiReportTemplateItem**, **StiReportSnapshotItem** or **StiFileItem** object with the access level, a value of the **StiShareLevel** enumeration:
+Report templates, report snapshots and files can be shared: a shared item opens by a link outside the client application. To share an item, call the `SetShare()` method (`SetShareAsync()`) of a `StiReportTemplateItem`, `StiReportSnapshotItem` or `StiFileItem` object with the access level, a value of the `StiShareLevel` enumeration:
 
 
-* **Private** - the item is not shared, only the users of its workspace see it;
-
-* **Team** - the item is shared with the users of its workspace;
-
-* **Registered** - the item is shared with all registered users;
-
-* **Public** - the item is shared with everyone who has the link.
+* `Private` - the item is not shared, only the users of its workspace see it;
 
 
-The second parameter is the date when the access by the link ends; without it, the link does not expire. The **GetShare()** method (**GetShareAsync()**) returns a **StiShareSettings** object with the access level (**Level**), the end date (**Expiries**) and the link (**Url**):
+* `Team` - the item is shared with the users of its workspace;
+
+
+* `Registered` - the item is shared with all registered users;
+
+
+* `Public` - the item is shared with everyone who has the link.
+
+
+The second parameter is the date when the access by the link ends; without it, the link does not expire. The `GetShare()` method (`GetShareAsync()`) returns a `StiShareSettings` object with the access level (`Level`), the end date (`Expiries`) and the link (`Url`):
 
 
 **.NET API**
@@ -32,8 +35,7 @@ public void ShareReport()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**
@@ -54,23 +56,24 @@ public async Task ShareReportAsync()
 ...
 ```
 
+The `RefreshShareUrl()` method (`RefreshShareUrlAsync()`) creates a new link and returns it; the previous link stops working. To stop sharing an item, set the `Private` level.
 
-The **RefreshShareUrl()** method (**RefreshShareUrlAsync()**) creates a new link and returns it; the previous link stops working. To stop sharing an item, set the **Private** level.
 
-
-The link can be placed on a web page, for example in an iframe; replace **SHARE_URL** with the link from the **Url** property:
+The link can be placed on a web page, for example in an iframe; replace `SHARE_URL` with the link from the `Url` property:
 
 
 **HTML**
 
 ```html
+...
 <html>
-<head>
-    <title>Sharing example</title>
-</head>
-<body>
-    <p style="font-size: 40px;">The example of shared report.</p>
-    <iframe src="SHARE_URL"></iframe>
-</body>
+    <head>
+        <title>Sharing example</title>
+    </head>
+    <body>
+        <p style="font-size: 40px;">The example of shared report.</p>
+        <iframe src="SHARE_URL"></iframe>
+    </body>
 </html>
+...
 ```

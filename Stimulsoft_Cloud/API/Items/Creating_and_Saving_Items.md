@@ -1,6 +1,6 @@
 # Creating and Saving Items
 
-The position of an item in the tree is set by its folder. To create an item, take the folder (the root folder is **connection.Items.Root**), call the method that creates an item of the needed type, set the properties of the new item and save it with the **Save()** method (**SaveAsync()**). The following example creates a folder in the root folder and adds a report template to it:
+The position of an item in the tree is set by its folder. To create an item, take the folder (the root folder is `connection.Items.Root`), call the method that creates an item of the needed type, set the properties of the new item and save it with the `Save()` method (`SaveAsync()`). The following example creates a folder in the root folder and adds a report template to it:
 
 
 **.NET API**
@@ -22,8 +22,7 @@ public void CreateNewReportTemplateItem()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**
@@ -44,6 +43,5 @@ public async Task CreateNewReportTemplateItemAsync()
 }
 ...
 ```
-
 
 The new report template is empty; its report is uploaded after the item is saved, see Resource Item.

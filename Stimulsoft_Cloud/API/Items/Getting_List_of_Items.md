@@ -1,6 +1,6 @@
 # Getting List of Items
 
-To get the items of a folder, use the **FetchChilds()** method (**FetchChildsAsync()**) of the folder, for example of the root folder **connection.Items.Root**. The **FetchAll()** method (**FetchAllAsync()**) of **connection.Items** returns all items that the current user can access:
+To get the items of a folder, use the `FetchChilds()` method (`FetchChildsAsync()`) of the folder, for example of the root folder `connection.Items.Root`. The `FetchAll()` method (`FetchAllAsync()`) of `connection.Items` returns all items that the current user can access:
 
 
 **.NET API**
@@ -20,8 +20,7 @@ public void ProcessItems()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

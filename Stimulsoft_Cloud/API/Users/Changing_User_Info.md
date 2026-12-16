@@ -1,6 +1,6 @@
 # Changing User Info
 
-To change the information about a user, get the **StiUser** object, change its properties and save it with the **Save()** method (**SaveAsync()**). A password is changed with the **ChangePassword()** method:
+To change the information about a user, get the `StiUser` object, change its properties and save it with the `Save()` method (`SaveAsync()`). A password is changed with the `ChangePassword()` method:
 
 
 **.NET API**
@@ -19,8 +19,7 @@ public void ChangeUserLastName()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**

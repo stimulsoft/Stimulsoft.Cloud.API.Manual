@@ -1,35 +1,35 @@
 # Login
 
-**Description**:
+### Description:
 
 Login with username and password.
 
 
-**Url Structure**:
+### Url Structure:
 
-https://cloud.stimulsoft.com/1/login
-
-
-**Method**:
-
-GET
+`https://cloud.stimulsoft.com/1/login`
 
 
-**Parameters**:
+### Method:
 
-Two custom header: x-sti-UserName and x-sti-Password, containing the username and password, respectively.
+`GET`
 
 
-**CURL example**:
+### Parameters:
+
+Two custom header: `x-sti-UserName` and `x-sti-Password`, containing the username and password, respectively.
+
+
+### CURL example:
 
 ```bash
 curl -X GET -H "x-sti-UserName: user@example.com" -H "x-sti-Password: YOUR_PASSWORD" https://cloud.stimulsoft.com/1/login
 ```
 
 
-**Returns**:
+### Returns:
 
-The JSON object containing the field ResultSessionKey, which will be further used for communication with the service, and the keys of the workspace (ResultWorkspaceKey) and the user (ResultUserKey). The success of the command execution is checked by the content of the field ResultSuccess.
+The JSON object containing the field `ResultSessionKey`, which will be further used for communication with the service, and the keys of the workspace (ResultWorkspaceKey) and the user (ResultUserKey). The success of the command execution is checked by the content of the field `ResultSuccess`.
 
 
 **Sample JSON response**
@@ -46,11 +46,11 @@ The JSON object containing the field ResultSessionKey, which will be further use
         "Created": "\/Date(1426675381267)\/",
         "Modified": "\/Date(1426675381267)\/",
         "Permissions": {
-            
+
             "ItemFiles": "CreateDeleteModifyView",
             "ItemFolders": "CreateDeleteModifyView",
             "ItemReportTemplates": "All"
-            
+
         },
         "IsSupervisor": true,
         "IsAdministrator": true,

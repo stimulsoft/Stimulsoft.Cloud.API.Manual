@@ -1,6 +1,6 @@
 # Creating New User
 
-To create a user, call the **New()** method of **connection.Accounts.Users** with the user name and the password, set the properties of the new **StiUser** object and save it with the **Save()** method (**SaveAsync()**). Without a role, the user gets the **User** role. The number of users in a workspace is limited by your Stimulsoft Cloud subscription:
+To create a user, call the `New()` method of `connection.Accounts.Users` with the user name and the password, set the properties of the new `StiUser` object and save it with the `Save()` method (`SaveAsync()`). Without a role, the user gets the `User` role. The number of users in a workspace is limited by your Stimulsoft Cloud subscription:
 
 
 **.NET API**
@@ -20,8 +20,7 @@ public void CreateNewUser()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**
@@ -41,8 +40,7 @@ public async Task CreateNewUserAsync()
 ...
 ```
 
-
-The **NewUser()**, **NewManager()** and **NewAdministrator()** methods create a user with the matching role. You can also create a user from a role with the **NewUser()** method of the **StiRole** object; save this user too:
+The `NewUser()`, `NewManager()` and `NewAdministrator()` methods create a user with the matching role. You can also create a user from a role with the `NewUser()` method of the `StiRole` object; save this user too:
 
 
 **.NET API**

@@ -1,6 +1,6 @@
 # Resource Item
 
-Some item types (**StiFileItem**, **StiReportSnapshotItem**, **StiReportTemplateItem**) hold content. Upload it with the **UploadFromFile()**, **UploadFromArray()**, **UploadFromStream()** methods and download it with the **DownloadToFile()**, **DownloadToArray()**, **DownloadToStream()** methods; each of them has an asynchronous version. Save a new item before you upload its content. For example, a file is created in the cloud and filled with data like this:
+Some item types (`StiFileItem`, `StiReportSnapshotItem`, `StiReportTemplateItem`) hold content. Upload it with the `UploadFromFile()`, `UploadFromArray()`, `UploadFromStream()` methods and download it with the `DownloadToFile()`, `DownloadToArray()`, `DownloadToStream()` methods; each of them has an asynchronous version. Save a new item before you upload its content. For example, a file is created in the cloud and filled with data like this:
 
 
 **.NET API**
@@ -20,7 +20,6 @@ public void CreateNewFile()
 ...
 ```
 
-
 An asynchronous method that creates a report template and uploads a report file to it:
 
 
@@ -39,7 +38,6 @@ public async Task CreateNewTemplateAsync()
 }
 ...
 ```
-
 
 Downloading an item from the server to a file on the local computer:
 
@@ -63,8 +61,7 @@ public void DownloadFile()
 ...
 ```
 
-
-Asynchronous method:
+### Asynchronous method:
 
 
 **.NET API**
