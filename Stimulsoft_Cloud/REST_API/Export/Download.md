@@ -2,7 +2,7 @@
 
 **Description**:
 
-You can download any element. For this, you need to know its unique key. You can [get the Item key using the Access Key command](https://docs.stimulsoft.com/Stimulsoft.Server.Manual/Toolbar/) in your [Stimulsoft Cloud account](https://cloud.stimulsoft.com/).
+To download the exported file, use the destination file key returned by POST /1/files. You can [get the Item key using the Access Key command](https://docs.stimulsoft.com/Stimulsoft.Server.Manual/Toolbar/) in your [Stimulsoft Cloud account](https://cloud.stimulsoft.com/).
 
 
 ![](../../../images/topics/Stimulsoft_Cloud.REST_API.Export.Download_1.png)
@@ -19,19 +19,19 @@ GET
 
 **Parameters**:
 
-A custom header x-sti-SessionKey contains the session key of the current user.
+Send the API key in the Authorization header using the Bearer scheme.
 
 
 **CURL example**:
 
 ```bash
-curl -X GET -H "x-sti-SessionKey: 22ed00099bd24fffacf9d5ad2344f457" https://cloud.stimulsoft.com/1/files/a8dde8679ecb43cbbba190786a2b44f3
+curl -X GET -H "Authorization: Bearer YOUR_API_KEY" https://cloud.stimulsoft.com/1/files/6ad634d0764849b9801600ad8f7fe56b
 ```
 
 
 **Returns**:
 
-The JSON object containing the collection ResultItems, which contains a list of items in the specified folder of the current workspace. The success of the command execution is checked by the content of the field ResultSuccess.
+Check ResultSuccess on the response and on each entry in ResultCommands. ItemGet returns the file metadata in ResultItem. Decode the Base64 string in the ItemResourceGet entry (ResultResource) to obtain the file bytes.
 
 
 **Sample JSON response**

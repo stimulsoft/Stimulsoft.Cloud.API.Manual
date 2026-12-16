@@ -15,7 +15,7 @@ public void ProcessUsersInfo()
     var users = connection.Accounts.Users.FetchAll();
 
     //find the user with the last name "Smith"
-    var mrSmith = users.First(a => a.LastName == "Smith");
+    var mrSmith = users.FirstOrDefault(a => a.LastName == "Smith");
 }
 ...
 ```

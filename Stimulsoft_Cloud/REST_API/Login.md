@@ -23,7 +23,7 @@ Two custom header: x-sti-UserName and x-sti-Password, containing the username an
 **CURL example**:
 
 ```bash
-curl -X GET -H "x-sti-UserName: a@a.com" -H "x-sti-Password: 111111" https://cloud.stimulsoft.com/1/login
+curl -X GET -H "x-sti-UserName: user@example.com" -H "x-sti-Password: YOUR_PASSWORD" https://cloud.stimulsoft.com/1/login
 ```
 
 

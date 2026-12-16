@@ -1,5 +1,7 @@
 # .NET API
 
+The examples use Stimulsoft.Connect.API 2026.4.5. Supply credentials at runtime, replace the sample keys with your own test item or user keys and await methods that return Task. Log out in a finally block when the session ends.
+
 The **Stimulsoft Cloud** platform provides a full-featured backend solution for your .NET application. The API gives quick access to the main functions of the system and automates the actions of Stimulsoft Cloud users in your application. Every method has a synchronous version and an asynchronous one with the **Async** suffix.
 
 

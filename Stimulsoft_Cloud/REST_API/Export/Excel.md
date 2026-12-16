@@ -1,5 +1,7 @@
 # Excel
 
+Replace YOUR_API_KEY with a REST API key that has files:write and reporttemplates:write scopes. Replace the sample template key in the URL and use the key returned by POST /1/files in x-sti-DestinationItemKey.
+
 > **Information**
 >
 > In Stimulsoft Cloud, this export works only with a key of the REST API, see [API Keys](../API_Keys/index.md) and [Export](index.md).
@@ -26,7 +28,7 @@ POST
 
 **Parameters**:
 
-A custom header x-sti-SessionKey contains the session key of the current user. A custom header x-sti-SessionKey contains the session key of the current user. In POST-data must specify the JSON-object, which describing the new file item:
+Send the API key in the Authorization header using the Bearer scheme. Send a JSON object describing the new file item.
 
 
 **POST-data in the JSON-object**
@@ -45,13 +47,13 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 **CURL example**:
 
 ```bash
-curl -X POST -H "x-sti-SessionKey: 4ccbebaac38642b4a182d555aa09ee46" -d "{ 'Ident':'FileItem','Name':'Excel','Description':'This is a sample export to Excel', 'FileType': 'Excel' }" https://cloud.stimulsoft.com/1/files
+curl -X POST -H "Authorization: Bearer YOUR_API_KEY" -H "Content-Type: application/json" -d '{"Ident": "FileItem", "Name": "Excel", "Description": "This is a sample export to Excel", "FileType": "Excel"}' https://cloud.stimulsoft.com/1/files
 ```
 
 
 **Returns**:
 
-The JSON object containing the field ResultSessionKey, which is a list of members of the current workspace. The success of the command execution is checked by the content of the field ResultSuccess.
+Read the destination file key from ResultItems[0].Key. The success of the command execution is checked by the content of the field ResultSuccess.
 
 
 **Sample JSON response**
@@ -113,7 +115,7 @@ PUT
 
 **Parameters**:
 
-A custom header x-sti-SessionKey contains the session key of the current user. A custom header x-sti-DestinationItemKey contains the unique key of the container element. When creating the container element, it is indicated as the value of the **Key** parameter in response. In PUT-data must specify the JSON-object, which describing the new file item:
+Send the API key in the Authorization header using the Bearer scheme. A custom header x-sti-DestinationItemKey contains the unique key of the container element. When creating the container element, it is indicated as the value of the **Key** parameter in response. In PUT-data must specify the JSON-object, which describing the new file item:
 
 
 **PUT-data in the JSON-object**
@@ -135,7 +137,7 @@ A custom header x-sti-SessionKey contains the session key of the current user. A
 **CURL example**:
 
 ```bash
-curl -X PUT -H "x-sti-SessionKey: 7cc93e33645f4e05975e3a468229c00f" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -d "{ 'FileItemName':'ExportReport.xlsx', 'ExportSet':{ 'Ident':'Excel', 'ExcelType':'Excel2007', 'ImageQuality':'0.75' } }" https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
+curl -X PUT -H "Authorization: Bearer YOUR_API_KEY" -H "x-sti-DestinationItemKey: 6ad634d0764849b9801600ad8f7fe56b" -H "Content-Type: application/json" -d '{"FileItemName": "ExportReport.xlsx", "ExportSet": {"Ident": "Excel", "ExcelType": "Excel2007", "ImageQuality": "0.75"}}' https://cloud.stimulsoft.com/1/reporttemplates/a8dde8679ecb43cbbba190786a2b44f3/run
 ```
 
 

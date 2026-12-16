@@ -10,6 +10,12 @@ This documentation part contains instructions to access the functions of Stimuls
 
 > **Information**
 >
-> **Stimulsoft Cloud** .NET API is the **Stimulsoft.Connect.API** package. You can download it on the [project page](https://www.nuget.org/packages/Stimulsoft.Connect.API) or install it from the NuGet package console:
+> **Stimulsoft Cloud** .NET API is the **Stimulsoft.Connect.API** package. You can download it on the [project page](https://www.nuget.org/packages/Stimulsoft.Connect.API) or install it with one of these commands.
 >
-> PM> Install-Package Stimulsoft.Connect.API
+>
+> Version 2026.4.5 targets .NET Framework 4.7.2 and .NET 8.0. The .NET 8.0 assemblies also work in .NET 10 applications. REST clients do not need this package.
+>
+> .NET CLI
+> dotnet add package Stimulsoft.Connect.API --version 2026.4.5
+> Visual Studio Package Manager Console
+> Install-Package Stimulsoft.Connect.API -Version 2026.4.5

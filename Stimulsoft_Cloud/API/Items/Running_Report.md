@@ -4,60 +4,16 @@
 >
 > Running reports from the .NET API is not available in Stimulsoft Cloud: the server refuses the **Run()** and **RunAsync()** methods with the **AccessDenied** notice, and they throw **StiServerException**. The same applies to the export of report snapshots. Run and export reports in the report viewer of Stimulsoft Cloud or with the REST API and a key of the REST API, see [API Keys](../../REST_API/API_Keys/index.md).
 
+To export a report template from your application, use the Cloud REST API. Keep the API key on the server and grant it the files:write and reporttemplates:write scopes.
 
-A report template in the tree of items is a **StiReportTemplateItem** item. It describes the report without data. Reports are designed in the designer, and the **Run()** method (**RunAsync()**) of **StiReportTemplateItem** builds them. Its parameter is the item where the rendered report is saved; create and save this item before the run:
+1. Create a destination file with POST /1/files. Read its key from ResultItems[0].Key.
 
+2. Send PUT /1/reporttemplates/{reportTemplateKey}/run with the destination key in x-sti-DestinationItemKey. Read ResultTaskKey from the response.
 
-* **StiReportSnapshotItem** - the rendered report itself;
+3. Check GET /1/task/{taskKey}. When the task completes successfully, download the destination file.
 
-* **StiFileItem** - a document of the file type of the item, which is the second parameter of **NewFile()**: **Pdf**, **Xps**, **PowerPoint**, **Html**, **Text**, **RichText**, **Word**, **OpenDocumentWriter**, **Excel**, **OpenDocumentCalc**, **Data**, **Csv**, **Dbf**, **Dif**, **Sylk**, **Xml**, **Json** or **Image** of the **StiFileType** enumeration.
+[Export a report to PDF](../../REST_API/Export/PDF.md)
 
+[Track task status](../../REST_API/Export/Track_Task_Status.md)
 
-The following example creates a report template, uploads a report file to it and runs the report; the result is saved to a report snapshot:
-
-
-**.NET API**
-
-```csharp
-...
-public void RunReportToSnapshot()
-{
-    var connection = new StiCloudConnection();
-    connection.Accounts.Users.Login("UserName@example.com", "Password");
-
-    var reportTemplateItem = connection.Items.Root.NewReportTemplate("report-template");
-    reportTemplateItem.Save();
-    reportTemplateItem.UploadFromFile(@"C:\report.mrt");
-
-    var reportSnapshotItem = connection.Items.Root.NewReportSnapshot("report-snapshot");
-    reportSnapshotItem.Save();
-
-    reportTemplateItem.Run(reportSnapshotItem);
-}
-...
-```
-
-
-An asynchronous method that runs the report and saves the result to a PDF file:
-
-
-**.NET API**
-
-```csharp
-...
-public async Task RunReportToPdfFileAsync()
-{
-    var connection = new StiCloudConnection();
-    await connection.Accounts.Users.LoginAsync("UserName@example.com", "Password");
-
-    var reportTemplateItem = connection.Items.Root.NewReportTemplate("report-template");
-    await reportTemplateItem.SaveAsync();
-    await reportTemplateItem.UploadFromFileAsync(@"C:\report.mrt");
-
-    var pdfReportItem = connection.Items.Root.NewFile("report.pdf", StiFileType.Pdf);
-    await pdfReportItem.SaveAsync();
-
-    await reportTemplateItem.RunAsync(pdfReportItem);
-}
-...
-```
+[Download the file](../../REST_API/Export/Download.md)

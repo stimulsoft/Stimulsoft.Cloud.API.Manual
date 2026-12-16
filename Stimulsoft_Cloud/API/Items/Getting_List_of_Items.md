@@ -15,7 +15,7 @@ public void ProcessItems()
     var items = connection.Items.Root.FetchChilds();
 
     //find the folder with the name "Folder1"
-    var folder1 = items.First(a => a.Name == "Folder1");
+    var folder1 = items.FirstOrDefault(a => a.Name == "Folder1");
 }
 ...
 ```

@@ -1,6 +1,54 @@
 # REST API
 
-REST API allows you quick and easy access to the main functions of **Stimulsoft Cloud** and automates user actions of the system in your application. Access points to the REST-services should be on your domain and be accessible via HTTP/HTTPS. For example, we will use the online version of Stimulsoft Cloud with the URL [https://cloud.stimulsoft.com](https://cloud.stimulsoft.com). A relative path begins with the prefix /1/ which means the first version of REST API.
+Use https://cloud.stimulsoft.com/1/ for version 1 of the Cloud REST API. For a user session, call GET /1/login and pass ResultSessionKey to the examples below. Call DELETE /1/logout with the same x-sti-SessionKey header when you finish. Never embed credentials or long-lived API keys in browser code.
+
+GET /1/users/current can return ResultSuccess set to true without ResultUser for an anonymous request. Check both fields. In .NET 8 or later, pass a reusable HttpClient with BaseAddress set to https://cloud.stimulsoft.com/1/ including the trailing slash.
+
+**C#**
+
+```csharp
+using System;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading.Tasks;
+public static class CloudApi
+{
+    public static async Task<JsonElement> GetCurrentUserAsync(
+        HttpClient client, string sessionKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sessionKey);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "users/current");
+        request.Headers.Add("x-sti-SessionKey", sessionKey);
+        using var response = await client.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var result = json.RootElement;
+        if (!result.GetProperty("ResultSuccess").GetBoolean() ||
+            !result.TryGetProperty("ResultUser", out var user) ||
+            user.ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException("Cannot read the current user.");
+        return user.Clone();
+    }
+}
+```
+
+In a browser, call await getCurrentUser(sessionKey) inside an async function.
+
+**JavaScript**
+
+```javascript
+async function getCurrentUser(sessionKey) {
+    if (!sessionKey?.trim()) throw new Error("Missing session key.");
+    const response = await fetch("https://cloud.stimulsoft.com/1/users/current", {
+        headers: { "x-sti-SessionKey": sessionKey },
+        cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await response.json();
+    if (result.ResultSuccess !== true || !result.ResultUser) throw new Error("Cannot read the current user.");
+    return result.ResultUser;
+}
+```
 
 > **Information**
 >

@@ -17,13 +17,13 @@ GET
 
 **Parameters**:
 
-A custom header x-sti-SessionKey contains the session key of the current user. The URL contains the task key for tracking its status.
+Send the API key in the Authorization header using the Bearer scheme. The URL contains the task key for tracking its status.
 
 
 **CURL example**:
 
 ```bash
-curl -X GET -H "x-sti-SessionKey: 1add6a4f1c5e481c80e964b613ee6089" https://cloud.stimulsoft.com/1/task/{taskKey}
+curl -X GET -H "Authorization: Bearer YOUR_API_KEY" https://cloud.stimulsoft.com/1/task/{taskKey}
 ```
 
 
